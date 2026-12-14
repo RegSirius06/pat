@@ -1,0 +1,31 @@
+name: PAT checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  core-and-shader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash test-core.sh
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1-mesa-dri
+      - run: LIBGL_ALWAYS_SOFTWARE=1 python3 scripts/test-shader.py
+  neoforge-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash gradle-local.sh --no-daemon clean build
+      - run: bash scripts/test-validation-gate.sh
+      - run: python3 scripts/check-distribution.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pat-jars
+          path: build/libs/*.jar

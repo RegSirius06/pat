@@ -1,0 +1,64 @@
+plugins {
+    id 'java-library'
+    id 'pat.resources'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+def patVersion = providers.gradleProperty('patVersion').get()
+version = patVersion
+group = 'pat'
+base { archivesName = 'pat-neoforge' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = '21.1.268'
+    mods {
+        pat { sourceSet sourceSets.main }
+    }
+    runs {
+        client {
+            client()
+            systemProperty 'pat.backend', providers.gradleProperty('patBackend').getOrElse('auto')
+            systemProperty 'pat.cache', providers.gradleProperty('patCache').getOrElse('true')
+            systemProperty 'pat.verifyGpu', providers.gradleProperty('patVerifyGpu').getOrElse('false')
+        }
+        server { server(); programArgument '--nogui' }
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(org.gradle.language.jvm.tasks.ProcessResources).configureEach {
+    inputs.property('pat_version', patVersion)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(pat_version: patVersion)
+    }
+}
+tasks.withType(Jar).configureEach {
+    from(['LICENSE', 'NOTICE']) { into 'META-INF' }
+}
+publishing { publications { register('mavenJava', MavenPublication) { from components.java } } }
+
+// Keep the CLI independent of Minecraft and Gradle.
+tasks.register('patCoreJar', Jar) {
+    dependsOn tasks.named('compileJava')
+    archiveBaseName = 'pat-core'
+    from(sourceSets.main.output.classesDirs) { include 'pat/*.class' }
+    manifest { attributes 'Main-Class': 'pat.PatCli' }
+}
+tasks.named('assemble') { dependsOn tasks.named('patCoreJar') }
+
+// Standalone regression suites also run on an unmodified JDK via test-core.sh.
+def suites = [
+    core: 'PatTests', asset: 'PatAssetsTests', v2: 'PatV2Tests', validation: 'PatValidationTests',
+    motion: 'PatMotionTests', rig: 'PatRigTests', visual: 'PatVisualTests', object: 'PatObjectsTests',
+    assembly: 'PatAssemblyTests', release: 'PatReleaseTests', documentation: 'PatDocumentationTests'
+].collect { name, suite ->
+    tasks.register(name + 'Tests', JavaExec) {
+        dependsOn tasks.named('testClasses')
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'pat.' + suite
+        jvmArgs '-Djava.awt.headless=true'
+    }
+}
+tasks.named('test', Test) {
+    failOnNoDiscoveredTests = false
+    dependsOn suites
+}

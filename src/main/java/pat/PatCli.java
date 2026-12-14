@@ -1,0 +1,60 @@
+package pat;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.List;
+
+/** Command-line front end; Minecraft is not required. */
+public final class PatCli {
+    private PatCli() {}
+    public static void main(String[] args) {
+        try {
+            if(args.length>=1 && args[0].equals("validate")) {
+                var roots=java.util.Arrays.stream(args).skip(1).map(Path::of).toList();
+                var result=PatValidator.validate(roots);
+                result.errors().forEach(System.err::println);
+                System.out.println(result.summary());
+                if(!result.ok())System.exit(2);
+                return;
+            }
+            if(args.length!=3)throw new IllegalArgumentException("Usage: pat <compile|model|optimize|import|batch> INPUT OUTPUT; pat validate RESOURCE_ROOT [ROOT ...]");
+            Path in=Path.of(args[1]).toAbsolutePath().normalize(),out=Path.of(args[2]).toAbsolutePath().normalize();
+            if(in.equals(out))throw new IllegalArgumentException("input and output must differ");
+            switch(args[0]){
+                case "compile" -> {
+                    PatTexture texture=PatCompiler.compileTexture(in);PatPng.write(texture.sheet(),out);
+                    Path meta=out.resolveSibling(out.getFileName()+".mcmeta");
+                    if(texture.metadata()!=null)Files.write(meta,texture.metadata());
+                    else if(Files.exists(meta))System.err.println("Note: existing metadata left untouched: "+meta);
+                }
+                case "model" -> write(out,sourceOperation(in, PatModel::compile));
+                case "optimize" -> write(out,sourceOperation(in, PatOptimizer::optimize));
+                case "import" -> write(out,PatOptimizer.encode(PatPng.read(in)));
+                case "batch" -> batch(in,out);
+                default -> throw new IllegalArgumentException("unknown command "+args[0]);
+            }
+        }catch(IOException|IllegalArgumentException e){System.err.println(e.getMessage());System.exit(2);}
+    }
+    private static String sourceOperation(Path in, java.util.function.Function<String,String> operation) throws IOException {
+        var expanded = PatSource.readMapped(in, PatSource.defaultRoot(in));
+        try { return operation.apply(expanded.text()); }
+        catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException(expanded.diagnostic(in, String.valueOf(ex.getMessage())), ex);
+        }
+    }
+    private static void write(Path path,String text)throws IOException{Files.createDirectories(path.getParent());Files.writeString(path,text);}
+    private static void batch(Path input,Path output)throws IOException{
+        Path assets=input.resolve("assets");if(!Files.isDirectory(assets))throw new IOException("missing assets directory: "+assets);
+        if(output.startsWith(assets))throw new IOException("output must not be inside input assets");
+        var snapshot=PatAssets.compile(List.of(new PatAssets.AssetRoot("CLI",assets)),new PatAssets.Cache(32L*1024*1024),System.err::println);
+        if(snapshot.failures()>0)throw new IOException("batch aborted: "+snapshot.failures()+" errors");
+        if(snapshot.keys().isEmpty())throw new IOException("no PAT sources");
+        int textures=0;
+        for(var key:snapshot.keys()){
+            Path path=output.resolve("assets").resolve(key.namespace()).resolve(key.path());
+            Files.createDirectories(path.getParent());try(var stream=snapshot.open(key)){Files.copy(stream,path,StandardCopyOption.REPLACE_EXISTING);}
+            if(key.path().endsWith(".png"))textures++;
+        }
+        System.out.println("Compiled "+textures+" texture(s), "+snapshot.keys().size()+" resources");
+    }
+}

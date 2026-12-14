@@ -1,0 +1,17 @@
+.gradle/
+build/
+run/
+repo/
+.idea/
+*.iml
+bin/
+.eclipse/
+tools/pat-core.jar
+out/
+*.log
+*.class
+*.jar
+*.zip
+.DS_Store
+.vscode/
+.zed/

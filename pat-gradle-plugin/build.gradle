@@ -1,0 +1,33 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+}
+group = 'pat'
+def metadata = new Properties()
+file('../gradle.properties').withInputStream { metadata.load(it) }
+version = providers.gradleProperty('patVersion').getOrElse(metadata.getProperty('patVersion'))
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+// Compile the same pure compiler as the runtime. No game dependencies on Gradle's classpath.
+sourceSets.main.java {
+    srcDir '../src/main/java'
+    include 'pat/*.java', 'pat/gradle/**'
+}
+gradlePlugin {
+    plugins {
+        patResources {
+            id = 'pat.resources'
+            implementationClass = 'pat.gradle.PatPlugin'
+            displayName = 'Picture as Text'
+            description = 'Validate and export PAT assets for each Java source set'
+        }
+    }
+}
+publishing.repositories.maven {
+    name = 'staging'
+    url = layout.buildDirectory.dir('repository')
+}
+
+tasks.withType(Jar).configureEach {
+    from(['../LICENSE', '../NOTICE']) { into 'META-INF' }
+}

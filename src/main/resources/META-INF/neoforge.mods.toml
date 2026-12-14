@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="pat"
+version="${pat_version}"
+displayName="PAT - Picture as Text"
+description='''Text-based textures, models, connected surfaces and animation tools for NeoForge mods.'''
+[[dependencies.pat]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.pat]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
