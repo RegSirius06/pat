@@ -1,0 +1,24 @@
+pate 1
+input front.page 0
+input rpm 740
+input capacity 1000
+input active 1
+let load rpm+80*sin(time*2)
+display front
+    position 0 10 0
+    size 16 10
+    resolution 160 100
+    background #102331
+    color #67F8D1
+    emission 15
+    text 8 6 "ROTOR / RPM"
+    value 8 22 load
+    indicator 144 8 active
+    bar 8 38 144 5 load capacity
+    graph 8 52 128 36 load capacity
+    page 1
+    text 8 6 "SERVICE"
+    image 8 30 32 32 workshop:block/steel
+    item 56 30 32 32 product
+    gauge 100 30 48 24 rpm capacity
+end

@@ -55,6 +55,21 @@ size 16 16
 background none
 pixel 0 0 #FFFFFF
 PAT
+# Prove the published plugin checks scenes and retains the original resource.
+scene="$fixture/src/main/resources/assets/fixture/visuals/probe.pate"
+mkdir -p "$(dirname "$scene")"
+cat > "$scene" <<'PATE'
+pate 1
+part rotor
+  rotate y integral(rpm *)
+end
+PATE
+if "$fixture/gradle-local.sh" jar --console=plain > "$fixture/scene.log" 2>&1; then
+    echo "FAIL: jar accepted invalid PATE"; exit 1
+fi
+grep -F 'probe.pate: PATE line 3' "$fixture/scene.log"
+echo "PASS: jar rejected invalid PATE"
+sed -i 's/rpm \*)/rpm * 6)/' "$scene"
 # Verify the same packaging gate also rejects malformed declarative rigs.
 rig="$fixture/src/main/resources/assets/fixture/rigs/probe.patrig"
 mkdir -p "$(dirname "$rig")"
@@ -77,6 +92,13 @@ for task in validatePat jar build; do
     echo "PASS: $task rejected invalid PATRIG"
 done
 sed -i 's/key 0 0 typo/key 0 0 linear/' "$rig"
+cp examples/assets/factory/rigs/turntable.patrig "$rig"
+sed -i "s/visible broken/visible missing/" "$rig"
+if "$fixture/gradle-local.sh" validatePat --console=plain > "$fixture/formula.log" 2>&1; then
+    echo "FAIL: invalid visual input passed"; exit 1
+fi
+grep -F "PATRIG-E010" "$fixture/formula.log"
+cp examples/assets/factory/rigs/turntable.patrig "$rig"
 # The same gate covers generated multi-output connected models, including a mask-specific error.
 surface="$fixture/src/main/resources/assets/fixture/blockstates/probe.patc"
 mkdir -p "$(dirname "$surface")"
@@ -184,6 +206,7 @@ test -s "$fixture/build/pat-export/extra/assets/fixture/textures/item/generated.
 test -s "$fixture/build/pat-export/main/assets/fixture/textures/item/valid.png"
 test -s "$fixture/build/pat-export/main/assets/fixture/textures/item/invalid.png"
 jar tf "$fixture/build/libs/pat-validation-fixture.jar" > "$fixture/entries"
+grep -q 'visuals/probe.pate$' "$fixture/entries"
 grep -q 'item/probe.pat$' "$fixture/entries"
 if grep -q 'item/probe.png$' "$fixture/entries"; then echo 'FAIL: accidental double packaging'; exit 1; fi
 rm "$extra/other.pat"

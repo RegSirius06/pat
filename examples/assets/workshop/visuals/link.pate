@@ -1,0 +1,9 @@
+connected 1
+center model workshop:block/joint
+straight model workshop:block/span
+arm north workshop:block/arm
+arm south workshop:block/arm
+arm east workshop:block/arm
+arm west workshop:block/arm
+arm up workshop:block/arm
+arm down workshop:block/arm

@@ -1,0 +1,14 @@
+patm 2
+model Base
+    texture paint workshop:block/steel
+    element plate 0 0 0 16 2 16
+        collision true
+        faces #paint
+    end
+end
+model Pedestal extends Base
+    element second 1 2 1 15 3 15
+        faces #paint
+    end
+end
+export Pedestal

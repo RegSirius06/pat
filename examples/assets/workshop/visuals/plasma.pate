@@ -1,0 +1,47 @@
+pate 1
+input active 1
+input seed 15
+part supports
+    box 0 0 4 3 13 8
+        color #364654
+    end
+    box 21 0 4 3 13 8
+        color #364654
+    end
+    box 0 0 4 24 2 8
+        color #252F37
+    end
+end
+emitter plasma
+    position 3 9 8
+    enabled active
+    particle arc
+    target 18 0 0
+    radius 0.22
+    segments 18
+    spread 1.7
+    color #47DEFF
+    emission 15
+end
+emitter laser
+    position 3 5 8
+    enabled active
+    particle beam
+    target 18 0 0
+    radius 0.14
+    color #FBB557
+    emission 15
+end
+part rotor
+    pivot 12 9 8
+    rotate y tick * 9
+end
+emitter spark rotor
+    position 18 9 8
+    enabled active
+    particle trail
+    lifetime 12
+    radius 0.1
+    color #ECF4FF
+    emission 15
+end

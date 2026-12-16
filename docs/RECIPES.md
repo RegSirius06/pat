@@ -2,7 +2,7 @@
 
 Use the paths above each code block relative to `src/main/resources/`. Replace `factory` with the namespace of your mod, including references inside the files. Each `gradle build` validates these listings and compiles the assets in temporary storage. No example assets enter the published JAR.
 
-Пути указаны от `src/main/resources/`. Замени `factory` на ID своего мода и обнови ссылки внутри файлов. Для предметов и блоков нужна регистрация в коде мода. Исходники ниже можно проверить командой `java -jar pat-core-1.0.0.jar validate src/main/resources`.
+Пути указаны от `src/main/resources/`. Замени `factory` на ID своего мода и обнови ссылки внутри файлов. Для предметов и блоков нужна регистрация в коде мода. Исходники ниже можно проверить командой `java -jar pat-core-1.1.0.jar validate src/main/resources`.
 
 ## 1 · Animated indicator / Индикатор
 

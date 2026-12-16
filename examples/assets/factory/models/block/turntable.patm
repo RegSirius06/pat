@@ -1,0 +1,12 @@
+patm 1
+texture metal factory:block/plate
+texture particle factory:block/plate
+element 2 3 2 14 5 14
+    faces #metal
+end
+element 10 5 7 12 6 9
+    faces #metal
+end
+element 6 0 6 10 3 10
+    faces #metal
+end

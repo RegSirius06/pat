@@ -1,0 +1,14 @@
+structure 1
+material shell steel
+material cap copper
+fill 0 0 0 3 2 2 shell
+fill 0 2 0 3 1 2 cap
+when skin
+    model workshop:block/panel
+end
+when rim
+    model workshop:block/trim
+end
+when vertex
+    model workshop:block/corner
+end

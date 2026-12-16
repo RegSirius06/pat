@@ -1,0 +1,29 @@
+patrig 2
+input rpm 15
+input running 1
+input broken 0
+input paint #36D2CE
+input energy 40
+input capacity 100
+let charge if(capacity > 0, clamp(energy / capacity, 0, 1), 0)
+integral degrees if(running, rpm * 0.3, 0)
+
+part plate root factory:block/turntable
+    visible broken == 0
+    pivot 8 4 8
+    tint paint
+    emission 15 * charge
+    rotate 0 1 0 loop degrees
+        key 0 0 linear
+        key 360 360 linear
+    end
+end
+
+item product plate fixed
+    offset 11 11 8
+    pivot 0 0 0
+    scale all clamp charge
+        key 0 0.375 linear
+        key 1 0.625 linear
+    end
+end

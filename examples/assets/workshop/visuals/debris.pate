@@ -1,0 +1,7 @@
+pate 1
+input seed 3
+input damage 0.34
+material ceramic
+    color #87B9DB
+end
+fracture shell 0 0 0 16 16 16 ceramic 4

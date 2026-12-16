@@ -8,6 +8,8 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import pat.PatAssembly;
+import pat.PatStructure;
+import pat.PatTransform.Vec3;
 import pat.PatAssets.Key;
 import pat.PatTransform.Affine;
 
@@ -47,6 +49,21 @@ public final class PatAssemblyRenderer {
     public void render(PatAssembly.Frame<Key> frame, PoseStack stack, Function<Key,VertexConsumer> buffers,
                        int light, int overlay) {
         frame.draw((key,pose) -> part(key,pose,stack,buffers.apply(key),light,overlay));
+    }
+
+    /** Progress from PatAssembly.Frame. Decreasing progress retraces the same path. */
+    public void decorations(List<PatStructure.Decoration> plan, double progress, Affine root, PoseStack stack,
+                            Function<Key,VertexConsumer> buffers,int light,int overlay) {
+        if(!Double.isFinite(progress))throw new IllegalArgumentException("Invalid assembly progress");
+        Vec3 center=new Vec3(8,8,8);
+        for(var piece:plan) {
+            double t=Math.min(1,progress*(plan.size()+2.0)/3-piece.order()/3.0);
+            if(t<=0)continue;
+            double f=t*t*(3-2*t);
+            var matrix=root.multiply(piece.matrix());
+            if(f<1)matrix=matrix.multiply(Affine.scale(Vec3.ONE.times(f)).around(center));
+            part(piece.model(),matrix,stack,buffers.apply(piece.model()),light,overlay);
+        }
     }
 
     public void part(Key key, Affine pose, PoseStack stack, VertexConsumer buffer, int light, int overlay) {

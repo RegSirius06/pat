@@ -1,0 +1,23 @@
+pate 1
+input stored 750
+input maximum 1000
+fluid_volume tank
+    input fluid
+    amount stored
+    capacity maximum
+    bounds 2 1 2 14 15 14
+    fill_direction up
+    surface true
+    animated true
+    color #38C1E5BA
+end
+display front
+    position 3 10 1.95
+    size 10 6
+    resolution 128 64
+    background #101820
+    emission 15
+    text 4 4 "Запас жидкости"
+    value 4 18 stored
+    bar 4 40 120 8 stored maximum
+end

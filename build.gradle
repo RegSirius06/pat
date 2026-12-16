@@ -45,11 +45,19 @@ tasks.register('patCoreJar', Jar) {
 }
 tasks.named('assemble') { dependsOn tasks.named('patCoreJar') }
 
+// Compile the consumer example against the actual NeoForge classpath, outside the runtime JAR.
+def turntableExample = tasks.register('compileTurntableExample', JavaCompile) {
+    source fileTree('examples/turntable') { include '**/*.java' }
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    destinationDirectory = layout.buildDirectory.dir('examples/turntable')
+}
+tasks.named('check') { dependsOn turntableExample }
+
 // Standalone regression suites also run on an unmodified JDK via test-core.sh.
 def suites = [
     core: 'PatTests', asset: 'PatAssetsTests', v2: 'PatV2Tests', validation: 'PatValidationTests',
-    motion: 'PatMotionTests', rig: 'PatRigTests', visual: 'PatVisualTests', object: 'PatObjectsTests',
-    assembly: 'PatAssemblyTests', release: 'PatReleaseTests', documentation: 'PatDocumentationTests'
+    motion: 'PatMotionTests', rig: 'PatRigTests', player: 'PatVisualPlayerTests', visual: 'PatVisualTests', object: 'PatObjectsTests',
+    assembly: 'PatAssemblyTests', release: 'PatReleaseTests', scene: 'PatSceneTests', integration: 'PatIntegrationTests', documentation: 'PatDocumentationTests'
 ].collect { name, suite ->
     tasks.register(name + 'Tests', JavaExec) {
         dependsOn tasks.named('testClasses')

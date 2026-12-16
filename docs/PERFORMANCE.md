@@ -2,7 +2,7 @@
 
 ```sh
 ./gradle-local.sh build
-java -Xmx512m -cp build/libs/pat-core-1.0.0.jar scripts/PatBenchmark.java
+java -Xmx512m -cp build/libs/pat-core-1.1.0.jar scripts/PatBenchmark.java
 ```
 
 Стенд использовал OpenJDK 21.0.13.1 на Linux. JVM видела 9 логических процессоров. Ограничение кучи 512 МиБ не означает, что столько памяти было занято. Приведён один запуск релизного компилятора. Результат зависит от файловой системы, JIT, фоновой нагрузки и сборщика мусора.

@@ -1,0 +1,28 @@
+armor 1
+input thrust 0.5
+input charge 0.75
+hide armor.body
+attach pack back
+    box -4 0 0 8 11 4
+        color #245069
+    end
+    box -3 1 4 6 1 0.5
+        tint mix(#E52A10, #66FFCA, charge)
+        emission 15
+    end
+end
+bone nozzle pack
+    pivot 0 11 2
+    rotate x 30 * thrust
+    frustum engine
+        radius 1.4
+        top_radius 2
+        height 3
+        color #F2A72A
+    end
+end
+attach left_brace left_forearm
+    box -2 -1 -2.25 4 3 4.5
+        color #245069
+    end
+end

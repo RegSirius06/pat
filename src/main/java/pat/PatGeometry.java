@@ -14,6 +14,12 @@ final class PatGeometry {
     private final Map<String,Flat> resolved = new HashMap<>();
     private final Set<String> visiting = new HashSet<>();
     private final List<Line> lines;
+    private List<Line> exported;
+    static List<Line> flatten(List<Line> lines) {
+        var g=new PatGeometry(lines);
+        g.read(false,null);
+        return g.exported;
+    }
     private int index = 1;
     private int remaining = 200_000;
 
@@ -66,7 +72,7 @@ final class PatGeometry {
             flat.slots.values().forEach(body::addAll);
             String json = PatModel.compileFlat(body,export != null && id.equals(export.a()[1]) ? boxes : null);
             validateAliases(body);
-            if (export != null && id.equals(export.a()[1])) output = json;
+            if (export != null && id.equals(export.a()[1])) {output = json;exported=body;}
         }
         return output;
     }

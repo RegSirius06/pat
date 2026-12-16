@@ -1,0 +1,19 @@
+patfx 1
+input active 1
+input tilt 15
+bone nozzle root
+    pivot 8 12 8
+    rotate z tilt
+end
+emitter steam nozzle
+    position 0 3 0
+    enabled active
+    particle steam
+    rate 12
+    lifetime 40
+    velocity 0 0.08 0
+    spread 0.03
+    color #DDDDDD
+    size_start 0.2
+    size_end 1.2
+end

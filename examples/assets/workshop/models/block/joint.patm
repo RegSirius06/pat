@@ -1,0 +1,5 @@
+patm 1
+texture shell workshop:block/steel
+element 5 5 5 11 11 11
+    faces #shell 0 0 16 16
+end

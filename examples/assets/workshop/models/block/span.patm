@@ -1,0 +1,8 @@
+patm 1
+texture shell workshop:block/steel
+element 6 0 6 10 16 10
+    face north #shell
+    face south #shell
+    face west #shell
+    face east #shell
+end

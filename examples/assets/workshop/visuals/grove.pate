@@ -1,0 +1,12 @@
+pate 1
+input seed 27
+input growth 1
+input wind 0.6
+input season 0.25
+material bark
+    color #764736
+end
+material leaves
+    color mix(#40B874,#FFA638,season)
+end
+plant sapling 8 0 8 4 3 9 1.1 bark leaves

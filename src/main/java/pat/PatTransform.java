@@ -85,6 +85,20 @@ public final class PatTransform {
             return new Affine(x.x, y.x, z.x, 0, x.y, y.y, z.y, 0, x.z, y.z, z.z, 0);
         }
 
+        public Affine inverse() {
+            Vec3 x = this.vector(Direction.EAST.vector()),
+                    y = this.vector(Direction.UP.vector()),
+                    z = this.vector(Direction.SOUTH.vector());
+            double det = x.dot(y.cross(z));
+            if (Math.abs(det) < 1e-15) throw new IllegalArgumentException("singular parent");
+            Vec3 a = y.cross(z).times(1 / det),
+                    b = z.cross(x).times(1 / det),
+                    c = x.cross(y).times(1 / det);
+            Vec3 p = this.point(Vec3.ZERO);
+            return new Affine(
+                    a.x(), a.y(), a.z(), -a.dot(p), b.x(), b.y(), b.z(), -b.dot(p), c.x(), c.y(),
+                    c.z(), -c.dot(p));
+        }
         public Affine multiply(Affine b) {
             return new Affine(
                     m00*b.m00+m01*b.m10+m02*b.m20, m00*b.m01+m01*b.m11+m02*b.m21,
@@ -173,7 +187,8 @@ public final class PatTransform {
 
     static void requireFinite(double... values) {
         for (double value : values) {
-            if (!Double.isFinite(value)) throw new IllegalArgumentException("Non-finite transform value");
+            if (!Double.isFinite(value))
+                throw new IllegalArgumentException("Non-finite transform value");
         }
     }
 }

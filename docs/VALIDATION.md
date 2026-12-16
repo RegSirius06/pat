@@ -52,7 +52,7 @@ pluginManagement {
 // build.gradle
 plugins {
     id 'java'
-    id 'pat.resources' version '1.0.0'
+    id 'pat.resources' version '1.1.0'
 }
 ```
 

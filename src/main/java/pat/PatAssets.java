@@ -8,7 +8,7 @@ import java.util.function.Consumer;
 
 /** Discovers PAT assets in exploded or archive-backed mod resources, without game APIs. */
 public final class PatAssets {
-    private static final String CACHE_VERSION = "pat-1.0.0";
+    private static final String CACHE_VERSION = "pat-1.1.0";
     private static final int MAX_FILES = 16384;
     static final int MAX_RESOURCES = 65536;
     static final long MAX_PACK_BYTES = 128L * 1024 * 1024;

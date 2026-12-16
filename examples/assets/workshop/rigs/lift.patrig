@@ -1,0 +1,8 @@
+patrig 1
+input progress 0.4
+part base root workshop:block/base
+    translate 0 1 0 clamp progress
+        key 0 0 smooth
+        key 1 12 smooth
+    end
+end

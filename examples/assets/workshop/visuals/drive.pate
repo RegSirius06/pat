@@ -1,0 +1,85 @@
+pate 1
+input rpm 60
+input temperature 610
+input charge 0.65
+input active 1
+let phase integral(smooth(rpm, 0.15) * 6)
+material heated
+    tint mix(#456A78, #FF681D, clamp(temperature/1100, 0, 1))
+    emission clamp((temperature - 500) / 50, 0, 15)
+end
+part housing
+    model workshop:block/base
+    box 1 3 1 14 8 14
+        color #126E76
+    end
+    box 0 11 0 16 1 16
+        color #7996AD
+    end
+    box 1 12 1 14 1 14
+        color #26384A
+    end
+    box 1.5 3.8 0.75 13 1.3 0.25
+        color #142836
+    end
+    cylinder hub
+        from 8 8 1
+        to 8 8 -0.5
+        segments 12
+        radius 3
+        material heated
+    end
+end
+part indicator
+    position 2 4 0.6
+    scale x charge
+    box 0 0 0 12 0.8 0.2
+        color #72FFEA
+        emission 14
+    end
+end
+part fan
+    pivot 8 14 8
+    rotate y phase
+    cylinder shaft
+        center 8 13 8
+        height 2.5
+        radius 2
+        material heated
+    end
+    box 2 13.5 7.25 12 1 1.5
+        color #F9B644
+    end
+    box 7.25 13.5 2 1.5 1 12
+        color #F9B644
+    end
+end
+part reverse
+    pivot 8 8 0
+    rotate z -phase
+    box 5 7.6 -1 6 0.8 0.6
+        color #D1E6EA
+    end
+    box 7.6 5 -1 0.8 6 0.6
+        color #D1E6EA
+    end
+end
+item_slot charging fan
+    input displayed_item
+    position 8 19 8
+    scale 0.45
+    context fixed
+end
+emitter steam fan
+    position 12 15 8
+    enabled active
+    particle steam
+    rate 5
+    lifetime 22
+    velocity 0 0.04 0
+    spread 0.015
+    color #CCEEFF
+    size_start 0.25
+    size_end 1.0
+end
+collision 0 0 0 16 13 16

@@ -77,6 +77,14 @@ public final class PatValidator {
                         new PatAssets.Key(namespace, "validation");
                         if (library) { libraries.add(file); continue; }
                         String folder = relative.getName(2).toString();
+                        if (name.endsWith(".pate") || name.endsWith(".patfx")) {
+                            if (!folder.equals("visuals")) throw new IllegalArgumentException("PATE and PATFX belong in visuals/");
+                            var key=new PatAssets.Key(namespace,relative.subpath(2,relative.getNameCount()).toString().replace(file.getFileSystem().getSeparator(),"/"));
+                            if(outputs.putIfAbsent(key,file)!=null) throw new IllegalArgumentException("duplicate visual "+key);
+                            try(var stream=Files.newInputStream(file)) { PatScene.read(stream); }
+                            rigs++;
+                            continue;
+                        }
                         if (name.endsWith(".patv")) {
                             source=PatSource.readMapped(file,nsRoot);
                             included.addAll(source.dependencies());
@@ -182,6 +190,6 @@ public final class PatValidator {
 
     private static boolean isPat(Path file) {
         String name = file.getFileName().toString();
-        return name.endsWith(".pat") || name.endsWith(".patm") || name.endsWith(".patlib") || name.endsWith(".patrig") || name.endsWith(".patc") || name.endsWith(".patv");
+        return name.endsWith(".pate") || name.endsWith(".patfx") || name.endsWith(".pat") || name.endsWith(".patm") || name.endsWith(".patlib") || name.endsWith(".patrig") || name.endsWith(".patc") || name.endsWith(".patv");
     }
 }

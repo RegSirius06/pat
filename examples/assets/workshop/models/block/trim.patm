@@ -1,0 +1,6 @@
+patm 1
+texture metal workshop:block/hot
+texture particle workshop:block/hot
+element 15 15 0 16.5 16.5 16
+    faces #metal
+end

@@ -1,0 +1,25 @@
+pate 1
+input distance 3
+input heat 0.7
+lod 24 48
+material surface
+    texture workshop:block/steel
+    texture_if workshop:block/hot heat > 0.6
+    uv_scale_u 4
+    uv_scale_v 2
+    uv_u time * 0.15
+    uv_wave 0.1 * heat
+    uv_phase time * 4
+    emission heat * 10
+end
+part rotor
+    pivot 8 8 8
+    rotate y time * 45
+    torus coil
+        center 8 8 8
+        radius 6
+        minor_radius 1.7
+        segments 40
+        material surface
+    end
+end

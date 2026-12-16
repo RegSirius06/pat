@@ -9,6 +9,15 @@ public final class PatCli {
     private PatCli() {}
     public static void main(String[] args) {
         try {
+            if(args.length>=3 && args[0].equals("preview") && !args[2].startsWith("--")) {
+                Path file=Path.of(args[1]).toAbsolutePath().normalize(), output=Path.of(args[2]).toAbsolutePath().normalize();
+                if (!output.toString().endsWith(".html") || Files.exists(output)) throw new IllegalArgumentException("Choose a new .html file");
+                var page=PatHtml.render(file,java.util.Arrays.copyOfRange(args,3,args.length));
+                Files.createDirectories(output.getParent());
+                Files.writeString(output,page,StandardOpenOption.CREATE_NEW);
+                return;
+            }
+            if(args.length>0 && java.util.Set.of("preview","render","export").contains(args[0])) { PatPreview.run(args);return; }
             if(args.length>=1 && args[0].equals("validate")) {
                 var roots=java.util.Arrays.stream(args).skip(1).map(Path::of).toList();
                 var result=PatValidator.validate(roots);
@@ -17,7 +26,7 @@ public final class PatCli {
                 if(!result.ok())System.exit(2);
                 return;
             }
-            if(args.length!=3)throw new IllegalArgumentException("Usage: pat <compile|model|optimize|import|batch> INPUT OUTPUT; pat validate RESOURCE_ROOT [ROOT ...]");
+            if(args.length!=3)throw new IllegalArgumentException("Usage: pat <compile|model|optimize|import|batch> INPUT OUTPUT; pat validate RESOURCE_ROOT [ROOT ...]; pat <preview|render|export> INPUT [--output FILE] [--format glb|gltf] [--duration TICKS] [--set NAME=VALUE]");
             Path in=Path.of(args[1]).toAbsolutePath().normalize(),out=Path.of(args[2]).toAbsolutePath().normalize();
             if(in.equals(out))throw new IllegalArgumentException("input and output must differ");
             switch(args[0]){

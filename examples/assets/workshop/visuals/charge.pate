@@ -1,0 +1,18 @@
+pate 1
+input charge 0.78
+input enabled 1
+material indicator
+    texture workshop:block/mask
+    tint mix(#F04028, #31FFAA, charge)
+    emission 15 * charge
+    alpha enabled * (0.85 + 0.15 * sin(time * 4))
+    uv_scale_u 2
+end
+part cell
+    box 0 0 0 16 10 5
+        color #293648
+    end
+    plane 1 1 -0.025 14 8 0
+        material indicator
+    end
+end

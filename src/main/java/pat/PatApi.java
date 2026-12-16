@@ -8,6 +8,7 @@ import pat.PatTransform.Vec3;
 /** Public entry point for reusable PAT animation operations (no Minecraft dependency). */
 public final class PatApi {
     private PatApi() {}
+    public static PatVisual visual(PatRig rig) { return new PatVisual(rig); }
     public static <T> PatAssembly<T> assembly(PatAssembly.Plan<T> plan, double ticks, boolean assembled) {
         return new PatAssembly<>(plan,ticks,assembled);
     }

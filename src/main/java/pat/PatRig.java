@@ -27,11 +27,32 @@ public final class PatRig {
     private final Map<String, Double> defaults;
     private final Map<String, List<Channel>> channels;
 
+    public enum Layer { SOLID, CUTOUT, TRANSLUCENT }
+    public enum ItemContext { FIXED, GROUND, GUI, NONE, FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND,
+        THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND, HEAD }
+    record Calculation(String name, PatRigFormula formula, boolean integral, int line) {}
+    record Style(Layer layer, PatRigFormula visible, PatRigFormula tint, PatRigFormula emission) {}
+    final List<Calculation> calculations;
+    final Map<String, Style> styles;
+    private final Map<String, ItemContext> slots;
+
+    /** Named item attachment points. Their transforms appear in the same hierarchy as models. */
+    public Map<String, ItemContext> slots() { return slots; }
+
     private enum Kind { ROTATE, TRANSLATE, SCALE }
     private record Channel(Kind kind, Vec3 axis, String clock, Track track, int line) {}
 
     private PatRig(Rig rig, Map<String, PatAssets.Key> models, Map<String, Double> defaults,
                    Map<String, List<Channel>> channels) {
+        this(rig, models, defaults, channels, List.of(), Map.of(), Map.of());
+    }
+
+    private PatRig(Rig rig, Map<String, PatAssets.Key> models, Map<String, Double> defaults,
+                   Map<String, List<Channel>> channels, List<Calculation> calculations,
+                   Map<String, Style> styles, Map<String, ItemContext> slots) {
+        this.calculations = List.copyOf(calculations);
+        this.styles = Map.copyOf(styles);
+        this.slots = Map.copyOf(slots);
         this.rig = rig;
         this.models = Collections.unmodifiableMap(new LinkedHashMap<>(models));
         this.defaults = Collections.unmodifiableMap(new LinkedHashMap<>(defaults));
@@ -75,6 +96,20 @@ public final class PatRig {
                 throw new IllegalArgumentException("Rig input must be finite: " + entry.getKey());
             }
         }
+        if (!calculations.isEmpty()) {
+            var values = new HashMap<>(defaults);
+            values.putAll(inputs);
+            values.put("time", time);
+            for (var c : calculations) {
+                if (c.integral()) throw new IllegalStateException("Use PatApi.visual(rig) for integral clocks");
+                values.put(c.name(), c.formula().value(values));
+            }
+            return transforms(root, time, values);
+        }
+        return transforms(root, time, inputs);
+    }
+
+    Map<String, Affine> transforms(Affine root, double time, Map<String, Double> inputs) {
         Map<String, Pose> poses = new HashMap<>();
         for (Part part : rig.parts()) {
             List<Channel> active = channels.get(part.name());
@@ -121,6 +156,11 @@ public final class PatRig {
         private final Map<String, Double> defaults = new LinkedHashMap<>();
         private final Map<String, List<Channel>> channels = new LinkedHashMap<>();
         private final Map<String, Line> origins = new HashMap<>();
+        private final List<Calculation> calculations = new ArrayList<>();
+        private final Map<String, Style> styles = new HashMap<>();
+        private final Map<String, ItemContext> slots = new LinkedHashMap<>();
+        private final java.util.Set<String> symbols = new java.util.HashSet<>(List.of("time"));
+        private boolean visual;
         private int cursor;
 
         Parser(String text) {
@@ -134,21 +174,23 @@ public final class PatRig {
 
         PatRig parse() {
             Line header = lines.isEmpty() ? new Line(1, "", new String[0]) : next();
-            if (!header.text.equals("patrig 1") && !(header.words.length == 2 && header.words[0].equals("patrig") && header.words[1].equals("1"))) {
-                throw error(header, "E001", "A rig must start with 'patrig 1'.", "Use patrig 1 on the first non-comment line.");
+            visual = header.words.length==2 && header.words[0].equals("patrig") && header.words[1].equals("2");
+            if (!visual && !(header.words.length == 2 && header.words[0].equals("patrig") && header.words[1].equals("1"))) {
+                throw error(header, "E001", "A rig must start with 'patrig 1' or 'patrig 2'.", "Use patrig 1 on the first non-comment line.");
             }
             while (hasNext()) {
                 Line line = next();
                 switch (line.words[0]) {
                     case "input" -> parseInput(line);
-                    case "part" -> parsePart(line);
+                    case "let", "integral" -> calculate(line);
+                    case "part", "item" -> parsePart(line);
                     default -> throw error(line, "E002", "Unknown rig declaration '" + line.words[0] + "'.", "Use input NAME DEFAULT or part NAME PARENT MODEL_ID.");
                 }
             }
             if (parts.isEmpty()) throw error(header, "E003", "The rig has no parts.", "Add at least one part, e.g. part base root example:block/base, followed by end.");
             for (Part p : parts.values()) {
                 if (p.parent() != null && !parts.containsKey(p.parent())) throw error(origins.get(p.name()), "E004", "Unknown parent '" + p.parent() + "' for part '" + p.name() + "'.", "Declare the parent part, or use root for an independent part.");
-                for (Channel c : channels.get(p.name())) if (!c.clock.equals("time") && !defaults.containsKey(c.clock)) {
+                for (Channel c : channels.get(p.name())) if (!symbols.contains(c.clock)) {
                     throw error(findLine(c.line), "E005", "Unknown animation input '" + c.clock + "'.", "Declare input " + c.clock + " 0, or use time for the game tick clock.");
                 }
             }
@@ -161,15 +203,41 @@ public final class PatRig {
                 if (d > MAX_HIERARCHY_DEPTH) throw error(origins.get(part.name()), "E006", "Part hierarchy exceeds " + MAX_HIERARCHY_DEPTH + " levels.", "Split the rig into shallower independent assemblies.");
                 depth.put(part.name(), d);
             }
-            return new PatRig(rig, models, defaults, channels);
+            return new PatRig(rig, models, defaults, channels, calculations, styles, slots);
+        }
+
+        private void requireVisual(Line line) {
+            if (!visual) throw error(line, "E002", "Visual command requires patrig 2.", "Change the file header to patrig 2.");
+        }
+
+        private PatRigFormula formula(Line line, int skip) {
+            requireVisual(line);
+            try {
+                String expr = String.join(" ", java.util.Arrays.copyOfRange(line.words, skip, line.words.length));
+                return PatRigFormula.compile(expr, symbols);
+            } catch (IllegalArgumentException ex) {
+                throw error(line, "E010", ex.getMessage(), "Use numeric formulas with previously declared inputs.");
+            }
+        }
+
+        private void calculate(Line line) {
+            requireVisual(line);
+            if (line.words.length<3) throw error(line,"E001","Missing expression.","Use let NAME EXPRESSION.");
+            String key = name(line,line.words[1]);
+            if (symbols.contains(key) || key.equals("root")) throw duplicate(line,key);
+            if (calculations.size()>=MAX_INPUTS) throw error(line,"E006","Too many calculations.","Limit formulas to 128.");
+            calculations.add(new Calculation(key, formula(line,2), line.words[0].equals("integral"), line.number));
+            symbols.add(key);
         }
 
         private void parseInput(Line line) {
             arity(line, 3, "input NAME DEFAULT", "input progress 0");
             String name = name(line, line.words[1]);
-            if (name.equals("time") || name.equals("root") || defaults.containsKey(name)) throw error(line, "E007", "Reserved or duplicate input '" + name + "'.", "Use a unique name other than time or root.");
+            if (name.equals("time") || name.equals("root") || symbols.contains(name)) throw error(line, "E007", "Reserved or duplicate input '" + name + "'.", "Use a unique name other than time or root.");
             if (defaults.size() == MAX_INPUTS) throw error(line, "E006", "Too many inputs.", "Use at most " + MAX_INPUTS + " named inputs.");
-            defaults.put(name, number(line, 2));
+            defaults.put(name, visual && line.words[2].matches("#[0-9a-fA-F]{6}")
+                    ? (double)Integer.parseInt(line.words[2].substring(1),16) : number(line,2));
+            symbols.add(name);
         }
 
         private void parsePart(Line line) {
@@ -178,7 +246,17 @@ public final class PatRig {
             if (name.equals("root") || parts.containsKey(name)) throw error(line, "E007", "Reserved or duplicate part '" + name + "'.", "Choose a unique part name other than root.");
             if (parts.size() == PatMotion.MAX_PARTS) throw error(line, "E006", "Too many parts.", "Use at most " + PatMotion.MAX_PARTS + " parts.");
             String parent = line.words[2].equals("root") ? null : name(line, line.words[2]);
-            PatAssets.Key model = model(line, line.words[3]);
+            boolean item = line.words[0].equals("item");
+            if (item) {
+                requireVisual(line);
+                try { slots.put(name,ItemContext.valueOf(line.words[3].toUpperCase(Locale.ROOT))); }
+                catch (IllegalArgumentException ex) {
+                    throw error(line,"E008","Invalid item context.","Use fixed, ground, gui, head, none or a hand context.");
+                }
+            } else models.put(name,model(line,line.words[3]));
+            var fields = new java.util.HashSet<String>();
+            Layer layer = Layer.SOLID;
+            PatRigFormula visible = v->1, tint = v->0xffffff, emission = v->0;
             Vec3 offset = Vec3.ZERO, pivot = new Vec3(8, 8, 8);
             boolean seenOffset = false, seenPivot = false, closed = false;
             int rotations = 0;
@@ -189,6 +267,24 @@ public final class PatRig {
                 String command = field.words[0];
                 if (command.equals("end")) { arity(field, 1, "end", "end"); closed = true; break; }
                 switch (command) {
+                    case "visible", "tint", "emission", "layer" -> {
+                        requireVisual(field);
+                        if (!fields.add(command)) throw duplicate(field, command);
+                        if (item && (command.equals("tint") || command.equals("layer")))
+                            throw error(field,"E008","Item materials are provided by Minecraft.","Remove tint/layer from item.");
+                        switch (command) {
+                            case "visible" -> visible = formula(field,1);
+                            case "tint" -> tint = formula(field,1);
+                            case "emission" -> emission = formula(field,1);
+                            case "layer" -> {
+                                arity(field,2,"layer TYPE","layer cutout");
+                                try { layer=Layer.valueOf(field.words[1].toUpperCase(Locale.ROOT)); }
+                                catch (IllegalArgumentException ex) {
+                                    throw error(field,"E008","Unknown layer.","Choose solid, cutout or translucent.");
+                                }
+                            }
+                        }
+                    }
                     case "offset", "pivot" -> {
                         arity(field, 4, command + " X Y Z", command + " 8 0 8");
                         if (command.equals("offset")) {
@@ -214,7 +310,9 @@ public final class PatRig {
             }
             if (!closed) throw error(line, "E003", "Part '" + name + "' is missing its closing end.", "Close each part and each animation channel with its own end.");
             parts.put(name, new Part(name, parent, Affine.translation(offset), pivot));
-            origins.put(name, line); models.put(name, model); channels.put(name, List.copyOf(partChannels));
+            origins.put(name, line);
+            if (!fields.isEmpty()) styles.put(name, new Style(layer,visible,tint,emission));
+            channels.put(name, List.copyOf(partChannels));
         }
 
         private Channel parseChannel(Line line) {

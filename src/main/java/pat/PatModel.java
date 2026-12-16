@@ -32,12 +32,16 @@ public final class PatModel {
         return compile(source,library,null);
     }
     static String compile(String source, boolean library, List<PatCollision.Box> boxes){
-        PatLimits.checkSource(source);String[] raw=source.split("\\R",-1);if(raw.length>PatLimits.MAX_LINES)throw new IllegalArgumentException("PATM line limit");
-        List<Line> lines=new ArrayList<>();for(int i=0;i<raw.length;i++){String s=raw[i].split("//",2)[0].strip();if(!s.isEmpty())lines.add(new Line(i+1,s.split("\\s+")));}
-        if(lines.isEmpty())throw PatDiagnostic.eof("PATM",1,new String[0],"The model must begin with patm 1 or patm 2.");
+        List<Line> lines=lines(source);
         if(library) return PatGeometry.compile(lines,true,null);
         if(List.of(lines.getFirst().a).equals(List.of("patm","2"))) return PatGeometry.compile(lines,false,boxes);
         return compileFlat(lines,boxes);
+    }
+    static List<Line> lines(String source) {
+        PatLimits.checkSource(source);String[] raw=source.split("\\R",-1);if(raw.length>PatLimits.MAX_LINES)throw new IllegalArgumentException("PATM line limit");
+        List<Line> lines=new ArrayList<>();for(int i=0;i<raw.length;i++){String s=raw[i].split("//",2)[0].strip();if(!s.isEmpty())lines.add(new Line(i+1,s.split("\\s+")));}
+        if(lines.isEmpty())throw PatDiagnostic.eof("PATM",1,new String[0],"The model must begin with patm 1 or patm 2.");
+        return lines;
     }
     static String compileFlat(List<Line> lines,List<PatCollision.Box> boxes) {
         if(!List.of(lines.getFirst().a).equals(List.of("patm","1")))throw lines.getFirst().error("expected patm 1");

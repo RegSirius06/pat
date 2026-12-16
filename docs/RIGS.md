@@ -1,5 +1,15 @@
 # PATRIG — declarative visual assemblies
 
+## PATRIG 2 in PAT 1.1.0
+
+Use `patrig 2` for scalar expressions, per-part styles and item anchors. Open the [turntable](../examples/assets/factory/rigs/turntable.patrig) and [client binding](../examples/turntable/TurntableClient.java) side by side. [Full usage guide in Russian](VISUALS-1.1-RU.md).
+
+Declare `let name expression` for an instantaneous value, or `integral name rate` for a continuous clock starting at zero and advancing by the previous rate per tick. Expressions reference earlier declarations and `time`. A part accepts `visible expr` (zero hides descendants), `tint expr` (RGB), `layer solid|cutout|translucent` and `emission expr` (0..15). An `item name parent fixed` node uses the same transforms plus visibility and emission. Supply its stack each frame. Keep one `PatApi.visual(rig)` per instance and sample `frame(root, now)` or use the client-only `PatVisuals.blockEntity` registration which manages state for you.
+
+From a source build, run `java -jar build/libs/pat-core-1.1.0.jar preview examples/assets/factory/rigs/turntable.patrig build/motion.html rpm=24` with a fresh output name. The HTML shows geometry and anchor positions without Minecraft textures.
+
+## PATRIG 1 (still supported)
+
 A `.patrig` file
 under `assets/<namespace>/rigs/` describes an immutable hierarchy of ordinary
 baked Minecraft models (including models compiled from PATM). It is validated
