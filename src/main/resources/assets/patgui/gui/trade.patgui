@@ -1,0 +1,4 @@
+patgui 1 #B1DA63
+row button:previous label:offer button:next
+row input:price:2x1 icon:arrow output:reward
+inventory

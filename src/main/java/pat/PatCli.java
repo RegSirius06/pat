@@ -9,6 +9,17 @@ public final class PatCli {
     private PatCli() {}
     public static void main(String[] args) {
         try {
+            if(args.length==4 && args[0].equals("font")) { PatGlyphs.generate(Path.of(args[3]),args[1],Path.of(args[2]));return; }
+            if(args.length==6 && args[0].equals("uniform")) {
+                PatUniform.write(Path.of(args[2]),args[1],args[3],args[4],args[5]);
+                return;
+            }
+            if(args.length==2 && args[0].equals("layout")) {
+                var layout=PatLayout.parse(Files.readString(Path.of(args[1])));
+                System.out.println(layout.width()+"x"+layout.height());
+                for(var c:layout.cells()) System.out.printf("%s %s %d %d %d %d slot=%d%n",c.kind(),c.key(),c.x(),c.y(),c.w(),c.h(),c.slot());
+                return;
+            }
             if(args.length>=3 && args[0].equals("preview") && !args[2].startsWith("--")) {
                 Path file=Path.of(args[1]).toAbsolutePath().normalize(), output=Path.of(args[2]).toAbsolutePath().normalize();
                 if (!output.toString().endsWith(".html") || Files.exists(output)) throw new IllegalArgumentException("Choose a new .html file");

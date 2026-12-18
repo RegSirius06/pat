@@ -1,4 +1,4 @@
-# PAT 1.1.0 · Как подключить механизм
+# PAT 1.2.0 · Как подключить механизм
 
 Пример — поворотный стол с предметом на краю. При изменении оборотов стол сохраняет угол. При остановке замирает. Заряд регулирует яркость платформы и размер предмета. Когда механизм сломан, обе детали скрываются.
 
@@ -7,8 +7,8 @@
 Из каталога распакованных инструментов выполните две команды на Java 21.
 
 ```sh
-java -jar tools/pat-core-1.1.0.jar validate examples
-java -jar tools/pat-core-1.1.0.jar preview examples/assets/factory/rigs/turntable.patrig motion.html rpm=24 energy=80
+java -jar tools/pat-core-1.2.0.jar validate examples
+java -jar tools/pat-core-1.2.0.jar preview examples/assets/factory/rigs/turntable.patrig motion.html rpm=24 energy=80
 ```
 
 В сборке из исходников замените `tools/` на `build/libs/`. Укажите новое имя файла для каждого запуска. Откройте HTML в браузере. Перетаскивание вращает камеру, колесо меняет масштаб, ползунок выбирает кадр. Пример с `running=0` показывает неподвижный стол.
@@ -17,7 +17,7 @@ java -jar tools/pat-core-1.1.0.jar preview examples/assets/factory/rigs/turntabl
 
 ## Подключение на клиенте
 
-1. Установите [библиотеку и Gradle-плагин](../README-RU.md) версии 1.1.0. В моде с точной зависимостью `[1.0.0]` обновите и ограничение в `neoforge.mods.toml`. Существующие файлы `patrig 1` продолжат работать.
+1. Установите [библиотеку и Gradle-плагин](../README-RU.md) версии 1.2.0. В моде с точной зависимостью `[1.0.0]` обновите и ограничение в `neoforge.mods.toml`. Существующие файлы `patrig 1` продолжат работать.
 2. Скопируйте дерево `examples/assets` в `src/main/resources/`. Для своего пространства имён замените `factory` в пути, идентификаторе модели и Java. [Модель](../examples/assets/factory/models/block/turntable.patm) описывает форму, [риг](../examples/assets/factory/rigs/turntable.patrig) задаёт движение и внешний вид.
 3. Откройте [TurntableClient.java](../examples/turntable/TurntableClient.java). Перенесите класс в свой пакет. Подставьте методы своего BlockEntity или реализуйте интерфейс State. Вызовите `TurntableClient.register(modBus, MY_TYPE)` один раз при инициализации клиентской части мода. Нужна шина событий мода и поставщик типа BlockEntity. Не загружайте класс регистрации на выделенном сервере.
 4. Передавайте в callback уже синхронизированные данные машины. PAT регистрирует модели и рендерер. При перезагрузке ресурсов определения считываются заново и состояние анимации сбрасывается. Если у типа есть собственный рендерер, замените его регистрацией PAT или вызовите `PatRigRenderer.renderFrame` из существующего рендерера.

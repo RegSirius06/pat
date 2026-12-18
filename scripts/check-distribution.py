@@ -28,18 +28,20 @@ for kind, path in artifacts.items():
         require('pat/PatCompiler.class' in names, f'Compiler missing in {path.name}')
         for name in names:
             if name.endswith('.class'):
-                require(re.fullmatch(r'pat/(?:neoforge/|gradle/)?[^/]+\.class', name), name)
+                require(re.fullmatch(r'(?:patgui/|pat/(?:neoforge/|gradle/)?)[^/]+\.class', name), name)
                 require(not name.endswith('Tests.class'), name)
                 require(not name.startswith('pat/neoforge/') or kind == 'runtime', name)
                 require(not name.startswith('pat/gradle/') or kind == 'plugin', name)
-            require(not name.startswith(('assets/', 'data/')), name)
+            require(not name.startswith('patgui/') or kind=='runtime', name)
+            require(not name.startswith(('assets/', 'data/')) or
+                    (kind=='runtime' and name.startswith(('assets/patgui/',)) or kind=='runtime' and name=='assets/'),name)
         descriptor = 'META-INF/neoforge.mods.toml'
         require((descriptor in names) == (kind == 'runtime'), path.name)
         if kind == 'runtime':
             toml = jar.read(descriptor).decode()
             require(toml.count('[[mods]]') == 1 and 'modId="pat"' in toml, descriptor)
             require(f'version="{version}"' in toml and 'license="MIT"' in toml, descriptor)
-            require({'pat/neoforge/PatMod.class', 'pat/shaders/raster.comp'} <= names, path.name)
+            require({'patgui/PatScreen.class','assets/patgui/gui/alloy.patgui','pat/neoforge/PatMod.class', 'pat/shaders/raster.comp'} <= names, path.name)
         elif kind == 'cli':
             require(b'Main-Class: pat.PatCli' in jar.read('META-INF/MANIFEST.MF'), path.name)
         else:

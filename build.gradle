@@ -57,7 +57,7 @@ tasks.named('check') { dependsOn turntableExample }
 def suites = [
     core: 'PatTests', asset: 'PatAssetsTests', v2: 'PatV2Tests', validation: 'PatValidationTests',
     motion: 'PatMotionTests', rig: 'PatRigTests', player: 'PatVisualPlayerTests', visual: 'PatVisualTests', object: 'PatObjectsTests',
-    assembly: 'PatAssemblyTests', release: 'PatReleaseTests', scene: 'PatSceneTests', integration: 'PatIntegrationTests', documentation: 'PatDocumentationTests'
+    assembly: 'PatAssemblyTests', release: 'PatReleaseTests', scene: 'PatSceneTests', integration: 'PatIntegrationTests', layout: 'PatLayoutTests', documentation: 'PatDocumentationTests'
 ].collect { name, suite ->
     tasks.register(name + 'Tests', JavaExec) {
         dependsOn tasks.named('testClasses')
@@ -70,3 +70,16 @@ tasks.named('test', Test) {
     failOnNoDiscoveredTests = false
     dependsOn suites
 }
+
+// A separate opt-in engineer demo. No profession or world content in the library.
+def guildClasses = tasks.register('compileGuild', JavaCompile) {
+    source fileTree('pat-guild/java') { include '**/*.java' }
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    destinationDirectory = layout.buildDirectory.dir('guild/classes')
+}
+def guildJar = tasks.register('guildJar', Jar) {
+    archiveBaseName = 'pat-guild'
+    from(guildClasses)
+    from('pat-guild/resources')
+}
+tasks.named('assemble') { dependsOn guildJar }

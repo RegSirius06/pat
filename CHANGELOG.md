@@ -1,5 +1,15 @@
 # PAT release history
 
+## 1.2.0
+
+- Integrated PAT GUI, automatic and fixed layouts, named slot and button artwork, charts and title screen gallery.
+- Added HUD, tooltips, item poses, edge effects, construction guides, searchable books, bitmap fonts and profession layers.
+- Added recipe panel adapters as examples for JEI, EMI and REI.
+- Added the optional PAT Guild mod with an engineer, workstation, native trades and server tests.
+- Remove the preliminary pat-gui JAR. Consumers pinned to exactly 1.1.0 must update their dependency before upgrading.
+
+[Русское руководство](docs/GUI-1.2-RU.md)
+
 ## 1.1.0
 
 Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21

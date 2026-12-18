@@ -1,0 +1,17 @@
+{
+  "patgui.furnace": "Furnace",
+  "patgui.crafting": "Crafting",
+  "patgui.trade": "Trade",
+  "patgui.alloy": "Alloy",
+  "patgui.status": "Smelting",
+  "patgui.progress": "Progress",
+  "patgui.burn": "Fuel",
+  "patgui.energy": "Energy",
+  "patgui.fluid": "Fluid",
+  "patgui.previous": "Previous",
+  "patgui.next": "Next",
+  "patgui.auto": "Auto",
+  "patgui.manual": "Manual",
+  "patgui.close": "Done",
+  "patgui.skins": "Vanilla skins"
+}

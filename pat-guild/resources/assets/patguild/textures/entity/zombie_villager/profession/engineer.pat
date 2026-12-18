@@ -1,0 +1,24 @@
+pat 2
+size 64 64
+background none
+rect 0 44 27 62 #275166
+rect 0 48 27 49 #EDA452
+rect 0 56 27 58 #212B38
+rect 9 56 11 58 #EDA452
+rect 7 51 12 54 #213344
+line 8 52 11 52 #55E5CA
+line 9 45 9 55 #1A2431
+line 6 60 13 60 #EDA452
+rect 16 26 43 37 #275166
+rect 44 26 59 36 #275166
+rect 44 33 59 34 #EDA452
+rect 40 42 63 45 #275166
+rect 40 43 63 43 #EDA452
+rect 0 34 15 37 #243341
+rect 0 8 31 10 #EDA452
+rect 0 11 31 11 #233344
+rect 8 12 10 13 #55E5CA
+rect 13 12 15 13 #55E5CA
+line 11 12 12 12 #324457
+line 7 59 10 62 none
+line 20 46 22 48 none

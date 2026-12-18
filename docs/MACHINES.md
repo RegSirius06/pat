@@ -1,4 +1,4 @@
-# Machines in PAT 1.1.0
+# Machines in PAT 1.2.0
 
 ## Generate a family
 

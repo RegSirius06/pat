@@ -1,0 +1,79 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAT 1.2.0 · Мастерская</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c141c;color:#e7eff1;font:15px/1.5 system-ui}main{max-width:1230px;margin:auto;padding:30px 4%}
+nav,header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{border-bottom:1px solid #324351;padding-bottom:17px}nav b{letter-spacing:3px}small,nav span{color:#8da7b5}small{font:bold 11px monospace;letter-spacing:1.2px}
+h1{font-size:clamp(25px,3.3vw,42px);letter-spacing:-1.6px;line-height:1.05;margin:28px 0 12px}h2{font-size:18px;margin:0 0 12px}
+p{color:#acbfca;margin:8px 0 19px}button{border:1px solid #425d6b;border-radius:6px;background:#1f303b;color:#ecf5fc;padding:9px 14px;font-weight:600;cursor:pointer}
+button:hover{background:#2b4654}#save{background:#55dfbe;color:#072f31;border:0}#save:hover{background:#94ffdf}
+.grid{display:grid;grid-template-columns:1.23fr 1fr;gap:16px;margin-top:12px}
+article{border:1px solid #2e4350;background:#14222d;border-radius:12px;min-width:0;padding:20px}
+.stage{background:radial-gradient(#253a46 1px,transparent 1px) 0 0/14px 14px,#101c26;display:grid;justify-items:center;align-content:center;gap:14px}
+canvas,img{image-rendering:pixelated}#screen{width:min(100%,480px);height:auto;touch-action:none;cursor:grab;box-shadow:0 8px 26px #0005}#screen:active{cursor:grabbing}
+pre{font:12px/1.7 monospace;overflow:auto;background:#0b171f;border-radius:6px;padding:12px;color:#bce8e3;margin:12px 0}
+label{display:flex;gap:10px;align-items:center}input{accent-color:#55dfbe;width:100%}output{color:#56dfbc;font:13px monospace}
+#status{font:13px monospace;min-height:19px;color:#f7c684}.lower{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+#uniform{width:112px;float:left;margin-right:20px;background:#0d1924;border:1px solid #426173}
+#deal{padding:14px;background:#0d1924;border-radius:6px;margin:12px 0;color:#ffe1a4;min-height:80px}
+#uv{width:80px;background:#324454}footer{font-size:13px;color:#91aab8;padding:20px 0}
+@media(max-width:930px){.grid,.lower{grid-template-columns:1fr}main{padding:20px 3%}article{padding:14px}}
+</style>
+<main><nav><b>PAT <span> / 1.2.0</span></b><span>Мастерская интерфейсов</span></nav>
+<header><h1>Стенд инженера</h1><div><button id="reset">Сбросить</button> <button id="save">Скачать .patgui ↓</button></div></header>
+<p>Перетаскивай слоты, шкалы, график и кнопку. Нажми «Выдать», чтобы переместить предмет. Номера слотов сохранятся.</p>
+<div class="grid"><article class="stage"><canvas width="856" height="768" id="screen"></canvas><div id="status" aria-live="polite">214 × 192 px · сетка 1 px</div></article>
+<article><div class="row"><h2>Раскладка</h2><small>ALLOY.PATGUI</small></div><pre id="code"></pre>
+<label>Загрузка <input type="range" id="power" min="0" max="100" value="67"><output id="val">67%</output></label>
+<p>Рисунки получены компилятором PAT. Текст, предметы и показания в этом окне условные. Для своего мода перенеси вместе с файлом текстуры или укажи собственные пути.</p>
+</article></div>
+<div class="lower"><article><h2>Форма инженера</h2><canvas id="uniform" width="32" height="42"></canvas>
+<p>Проекция слоя одежды на плоскость. Справа показана развёртка 64 × 64. Видимые пиксели берутся из файла engineer.pat.</p><img id="uv" alt="Развёртка слоя профессии"></article>
+<article><div class="row"><h2>Предложения инженера</h2><small id="rank"></small></div>
+<div id="deal"></div><div class="row"><button id="prev">← Назад</button><button id="next">Дальше →</button></div>
+</article></div><footer>Офлайн-превью · Цены приведены до скидок и изменения спроса. В Minecraft реальные сделки обрабатывает стандартное меню жителя.</footer></main>
+<script>
+const imgs=__ATLAS__,source=__LAYOUT__,el=id=>document.getElementById(id),cv=el('screen'),ctx=cv.getContext('2d')
+ctx.scale(4,4);ctx.imageSmoothingEnabled=false
+let list,drag,qty,moved,ready=false
+const colors=['#e49a58','#b8d9db','#5ac9ca','#d99286']
+function read(){list=source.trim().split('\n').slice(1).map(l=>{let [k,x,y,w,h,p]=l.split(' ');return {k,x:+x,y:+y,w:+w||162,h:+h||76,p}});qty=[3,2,1,4];moved=-1;drag=null;draw()}
+function code(){return source.split('\n')[0]+'\n'+list.map(a=>[a.k,a.x,a.y,...(a.k==='inventory'?[]:[a.w,a.h,a.p].filter(Boolean))].join(' ')).join('\n')+'\n'}
+const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function txt(s,x,y,c='#f0f7ff'){ctx.fillStyle=c;ctx.font='bold 6.5px monospace';ctx.fillText(s,x,y)}
+function item(x,y,i,n){box(x+3,y+7,11,6,'#5b5155');box(x+4,y+5,11,6,colors[i]);box(x+5,y+6,9,1,'#fff9');if(n>1)txt(n,x+12,y+16)}
+function draw(){
+ if(!ready)return
+ el('code').textContent=code()
+ const v=+el('power').value/100;el('val').textContent=el('power').value+'%'
+ ctx.drawImage(imgs.console,0,0);txt('СТЕНД ИНЖЕНЕРА',9,11)
+ for(let a of list){
+ let {x,y,w,h,k}=a, t=k.split(':')[0]
+ if(t==='art')continue
+ if(t==='inventory'){txt('Инвентарь',x,y-4,'#aac6d4');for(let i=0;i<36;i++){let u=x+i%9*18,z=y+Math.floor(i/9)*18+(i>=27?4:0);box(u,z,18,18,'#405262');box(u+1,z+1,16,16,'#101b25')}continue}
+ if(t==='input'){let i=+k.slice(-1);ctx.drawImage(imgs.socket,x,y);if(qty[i])item(x,y,i,qty[i])}
+ if(t==='output'){ctx.drawImage(imgs.out,x,y);if(moved>=0)item(x,y,moved,1)}
+ if(t==='tank'){box(x,y,w,h,'#0c131c');box(x+2,y+2+(h-4)*(1-v),w-4,(h-4)*v,'#459dea')}
+ if(t==='bar'){box(x,y,w,h,'#07151d');box(x+2,y+2,(w-4)*(k==='bar:energy'?v:moved>=0?1:0),h-4,'#50daba')}
+ if(t==='graph'){box(x,y,w,h,'#081722');for(let i=1;i<w-1;i++)box(x+i,y+h*.5+v*(Math.sin(i*.23)*7+Math.sin(i*.91)*2),1,2,'#54dfcb')}
+ if(t==='button'){ctx.drawImage(imgs[moved>=0||!qty.some(Boolean)?'switch_disabled':drag?.a===a?'switch_hover':'switch'],x,y);txt('Выдать',x+23,y+12)}
+ if(a===drag?.a){ctx.strokeStyle='#fff';ctx.lineWidth=.6;ctx.strokeRect(x,y,w,h)}
+ }}
+function pt(e){let r=cv.getBoundingClientRect();return [Math.floor((e.clientX-r.left)*214/r.width),Math.floor((e.clientY-r.top)*192/r.height)]}
+function overlaps(a,b){return b!==a&&!b.k.startsWith('art:')&&a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+cv.onpointerdown=e=>{let [x,y]=pt(e),a=list.find(a=>!a.k.startsWith('art:')&&a.k!=='inventory'&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h);if(!a)return;cv.setPointerCapture(e.pointerId);drag={a,x,y,ox:a.x,oy:a.y,changed:false};draw()}
+cv.onpointermove=e=>{if(!drag)return;let [x,y]=pt(e),{a,ox,oy}=drag,n={...a,x:ox+x-drag.x,y:oy+y-drag.y}
+ if(n.x<0||n.y<16||n.x+n.w>214||n.y+n.h>97||list.some(b=>b!==a&&overlaps(n,b))){el('status').textContent='Здесь нет места';return}
+ a.x=n.x;a.y=n.y;drag.changed ||= a.x!==ox||a.y!==oy;el('status').textContent=a.k+'  ·  x '+a.x+'  y '+a.y;draw()}
+cv.onpointerup=()=>{if(!drag)return;let a=drag.a;if(!drag.changed){if(a.k==='button:mode'&&moved<0){moved=qty.findIndex(n=>n>0);if(moved>=0)qty[moved]--}else if(a.k==='output:ingot')moved=-1}drag=null;draw()}
+cv.onpointercancel=()=>{drag=null;draw()}
+el('reset').onclick=read;el('power').oninput=draw;el('save').onclick=()=>{let a=document.createElement('a');a.download='alloy.patgui';a.href=URL.createObjectURL(new Blob([code()]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+let rank=0;const trades=['10 медных слитков → 1 изумруд|1 изумруд → 4 красной пыли','6 железных слитков → 1 изумруд|3 изумруда → 2 повторителя','12 кварца → 1 изумруд|4 изумруда → 2 поршня','4 изумруда → 3 компаратора|5 изумрудов → 2 наблюдателя','8 изумрудов + 3 железных слитка → 4 воронки|12 изумрудов → 1 крафтер']
+function turn(n){rank=(rank+n+5)%5;el('rank').textContent='УРОВЕНЬ '+(rank+1)+' / 5';el('deal').innerHTML=trades[rank].replace('|','<br>')}
+el('prev').onclick=()=>turn(-1);el('next').onclick=()=>turn(1);turn(0)
+el('uv').src=imgs.engineer
+Promise.all(Object.keys(imgs).map(async k=>{let i=new Image();i.src=imgs[k];await i.decode();imgs[k]=i})).then(()=>{
+ let u=el('uniform').getContext('2d');u.imageSmoothingEnabled=false
+ for(let r of [[8,8,8,10,10,1,12,12],[6,44,8,19,10,13,12,23],[48,26,4,11,5,13,5,14],[48,26,4,11,22,13,5,14],[4,34,4,4,10,36,5,4],[4,34,4,4,17,36,5,4]])u.drawImage(imgs.engineer,...r)
+ ready=true;read()})
+</script></html>

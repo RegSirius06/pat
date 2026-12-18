@@ -1,0 +1,17 @@
+{
+  "patgui.furnace": "Печь",
+  "patgui.crafting": "Верстак",
+  "patgui.trade": "Торговля",
+  "patgui.alloy": "Сплавы",
+  "patgui.status": "Плавка",
+  "patgui.progress": "Прогресс",
+  "patgui.burn": "Топливо",
+  "patgui.energy": "Энергия",
+  "patgui.fluid": "Жидкость",
+  "patgui.previous": "Назад",
+  "patgui.next": "Вперёд",
+  "patgui.auto": "Авто",
+  "patgui.manual": "Вручную",
+  "patgui.close": "Готово",
+  "patgui.skins": "Стиль ванили"
+}

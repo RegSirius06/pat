@@ -7,7 +7,7 @@ import re
 import zipfile
 
 descriptor = "META-INF/neoforge.mods.toml"
-version = "1.1.0"
+version = "1.2.0"
 
 
 def convert(source: Path, dest: Path):

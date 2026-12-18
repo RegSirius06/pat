@@ -1,0 +1,4 @@
+patgui 1 #FFAA50
+row input:ore bar:progress output:result
+row fuel:coal bar:burn label:status
+inventory

@@ -1,6 +1,6 @@
 # PAT · Picture as Text
 
-**1.1.0** · Minecraft Java **1.21.1** · NeoForge **21.1.268** · Java **21** · [MIT](LICENSE)
+**1.2.0** · Minecraft Java **1.21.1** · NeoForge **21.1.268** · Java **21** · [MIT](LICENSE)
 
 [Русское руководство](README-RU.md) · [Tested examples](docs/RECIPES.md) · [Gradle setup](docs/VALIDATION.md) · [Java API](docs/VISUAL-API.md)
 
@@ -8,15 +8,19 @@ PAT lets mod authors describe pixel art, connected surfaces and cuboid models in
 
 PAT also provides helpers for articulated models, reversible assembly transitions, static collision shapes and snapshots of multiblock materials. The consuming mod registers its blocks, chooses which neighbors connect and controls gameplay.
 
-[Download 1.1.0](https://github.com/RegSirius06/pat/releases/tag/v1.1.0) · [Changelog](CHANGELOG.md)
+[Download 1.2.0](https://github.com/RegSirius06/pat/releases/tag/v1.2.0) · [Changelog](CHANGELOG.md)
+
+## Interfaces in 1.2
+
+PAT GUI is now built in. Use F8 at the title screen to inspect layouts. Read the [Russian interface guide](docs/GUI-1.2-RU.md) or start with the [free layout](src/main/resources/assets/patgui/gui/alloy.patgui). Optional [PAT Guild](pat-guild) adds an engineer with native trades and a workstation. Install its separate JAR on both sides only when you want this example content. Remove the old standalone PAT GUI prototype.
 
 ## Scenes and PAT Studio
 
 Open the [animated turntable](examples/assets/factory/rigs/turntable.patrig) or explore [procedural plants](examples/assets/workshop/visuals/grove.pate), [articulated armor](examples/assets/workshop/visuals/exosuit.pate) and [automatic multiblock panels](examples/assets/workshop/visuals/assembly.pate). From the unpacked tools directory, run
 
 ```bash
-java -jar tools/pat-core-1.1.0.jar validate examples
-java -jar tools/pat-core-1.1.0.jar preview examples/assets/workshop/visuals/drive.pate
+java -jar tools/pat-core-1.2.0.jar validate examples
+java -jar tools/pat-core-1.2.0.jar preview examples/assets/workshop/visuals/drive.pate
 ```
 
 
@@ -26,7 +30,7 @@ See the [scene and Studio guide in Russian](docs/SCENES-RU.md) and [runnable exa
 
 ## For players
 
-Install `pat-neoforge-1.1.0.jar` in the instance's `mods/` folder when a mod requires PAT. Use matching versions on the client and server for mods that reference the common Java API. PAT by itself adds no blocks, items, machines, creative tabs or world generation.
+Install `pat-neoforge-1.2.0.jar` in the instance's `mods/` folder when a mod requires PAT. Use matching versions on the client and server for mods that reference the common Java API. PAT by itself adds no blocks, items, machines, creative tabs or world generation.
 
 The CLI and build plugin belong in a developer's toolchain. Leave them outside `mods/`.
 
@@ -59,7 +63,7 @@ Copy the runtime JAR into the consuming project's `libs/` directory. Add the dep
 
 ```groovy
 dependencies {
-    implementation files('libs/pat-neoforge-1.1.0.jar')
+    implementation files('libs/pat-neoforge-1.2.0.jar')
 }
 ```
 
@@ -69,7 +73,7 @@ Declare the runtime dependency in `src/main/resources/META-INF/neoforge.mods.tom
 [[dependencies.factory]]
 modId="pat"
 type="required"
-versionRange="[1.1.0]"
+versionRange="[1.2.0]"
 ordering="AFTER"
 side="BOTH"
 ```
@@ -109,8 +113,8 @@ Use JDK 21. The Linux bootstrap requires Bash, curl, unzip and sha256sum. The fi
 
 | Output | Purpose |
 |---|---|
-| `build/libs/pat-neoforge-1.1.0.jar` | Runtime library |
-| `build/libs/pat-core-1.1.0.jar` | Standalone Java compiler and validator |
+| `build/libs/pat-neoforge-1.2.0.jar` | Runtime library |
+| `build/libs/pat-core-1.2.0.jar` | Standalone Java compiler and validator |
 | `pat-gradle-plugin/build/repository/` | Local Maven repository with the plugin and its marker |
 
 The plugin's publish task writes to the local filesystem. [Testing](docs/TESTING.md) explains how to check the library and a consuming mod independently.
@@ -120,12 +124,12 @@ The plugin's publish task writes to the local filesystem. [Testing](docs/TESTING
 Run these commands from a consuming project after placing the CLI JAR in `tools/`. The single-file commands expect matching local input files.
 
 ```sh
-java -jar tools/pat-core-1.1.0.jar validate src/main/resources
-java -jar tools/pat-core-1.1.0.jar batch src/main/resources build/export
-java -jar tools/pat-core-1.1.0.jar compile meter.pat meter.png
-java -jar tools/pat-core-1.1.0.jar model motor.patm motor.json
-java -jar tools/pat-core-1.1.0.jar import meter.png restored.pat
-java -jar tools/pat-core-1.1.0.jar optimize restored.pat compact.pat
+java -jar tools/pat-core-1.2.0.jar validate src/main/resources
+java -jar tools/pat-core-1.2.0.jar batch src/main/resources build/export
+java -jar tools/pat-core-1.2.0.jar compile meter.pat meter.png
+java -jar tools/pat-core-1.2.0.jar model motor.patm motor.json
+java -jar tools/pat-core-1.2.0.jar import meter.png restored.pat
+java -jar tools/pat-core-1.2.0.jar optimize restored.pat compact.pat
 ```
 
 Use `batch` for multi-output families and a fresh output directory to avoid stale files. Import treats the PNG as a still. The optimizer works on PAT 1 and 2. Use explicit export and import if you want to flatten a layered source.

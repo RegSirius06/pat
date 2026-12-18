@@ -1,0 +1,3 @@
+patgui 1 #58E5C0
+row input:recipe:3x3 icon:arrow output:crafted
+inventory

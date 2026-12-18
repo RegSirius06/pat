@@ -1,13 +1,13 @@
-# PAT 1.1.0 · Сцены, механизмы и PAT Studio
+# PAT 1.2.0 · Сцены, механизмы и PAT Studio
 
 Требуется Java 21. Для игры нужны Minecraft Java 1.21.1 и NeoForge 21.1.268. В ядре и в Gradle-плагине нет классов Minecraft. Исходные форматы PAT, PATM, PATRIG, PATC, PATV и PATLIB продолжают работать. Сцены хранятся отдельно в `assets/<namespace>/visuals`. Их проверяют `validatePat` и CLI. В JAR потребителя они должны оставаться исходниками, как PATRIG. Команда `batch` экспортирует статические ресурсы.
 
 ## Попробовать за минуту
 
-В готовом архиве открой терминал в каталоге с `examples` и `tools`. При сборке из исходников замени путь к JAR на `build/libs/pat-core-1.1.0.jar`.
+В готовом архиве открой терминал в каталоге с `examples` и `tools`. При сборке из исходников замени путь к JAR на `build/libs/pat-core-1.2.0.jar`.
 
 ```bash
-PAT=tools/pat-core-1.1.0.jar
+PAT=tools/pat-core-1.2.0.jar
 W=examples/assets/workshop
 java -jar "$PAT" validate examples
 java -jar "$PAT" preview "$W/visuals/drive.pate"
@@ -28,7 +28,7 @@ java -jar "$PAT" export "$W/visuals/drive.pate" --format gltf --duration 40 --ou
 
 ## Совместимость с MineEnergy 0.11.0
 
-В оригинале стоит точный диапазон `[1.0.0]`. Для новой сборки потребителя укажи в его `neoforge.mods.toml` значение `versionRange="[1.1.0]"` у зависимости `pat` и замени JAR в `libs`. Для проверки готового оригинального JAR можно создать отдельную копию.
+В оригинале стоит точный диапазон `[1.0.0]`. Для новой сборки потребителя укажи в его `neoforge.mods.toml` значение `versionRange="[1.2.0]"` у зависимости `pat` и замени JAR в `libs`. Для проверки готового оригинального JAR можно создать отдельную копию.
 
 ```bash
 python3 scripts/mineenergy-0.11-compat.py /path/to/mineenergy-0.11.0.jar
@@ -90,7 +90,7 @@ visuals.blockEntity(TANK_ENTITY, "workshop:tank", (tank, visual) ->
 
 `item_slot name [parent]` читает `input displayed_item` и `context fixed` либо другой ItemDisplayContext в нижнем регистре. Предмет вместе с компонентами и переливанием рисует Minecraft. Для самостоятельного объёмного инструмента зарегистрируй `visuals.item(TOOL, "workshop:tool", callback)`, укажи в JSON предмета `{"parent":"builtin/entity"}`. Доступны `using`, `mining`, `context.gui`, `context.first_person_right_hand` и остальные имена ItemDisplayContext. Для отдельных вариантов модели используй видимость частей. Позиции также задаются стандартным JSON display.
 
-У брони можно сохранить ванильную геометрию и задать PAT-текстуры по путям ArmorMaterial. При формате `armor 1` команда `attach имя точка` создаёт узел поверх позы игрока. Варианты head, body, back, belt и left_/right_ с arm, shoulder, forearm, hand, leg, thigh, shin, foot. Сгибы локтей, коленей, запястий и голеностопов описаны в [руководстве 1.1.0](FEATURES-1.1-RU.md). Ось Y игрока направлена вниз. `hide player.head`, `hide armor.body` или `hide armor` меняют видимость. Доступны slim и first_person. В первом лице отрисовываются крепления соответствующей руки в RenderArmEvent. Для предметов, меняющих всю анимацию рук, этот путь может не вызываться. Регистрация экипировки занимает IClientItemExtensions предмета.
+У брони можно сохранить ванильную геометрию и задать PAT-текстуры по путям ArmorMaterial. При формате `armor 1` команда `attach имя точка` создаёт узел поверх позы игрока. Варианты head, body, back, belt и left_/right_ с arm, shoulder, forearm, hand, leg, thigh, shin, foot. Сгибы локтей, коленей, запястий и голеностопов описаны в [руководстве 1.2.0](FEATURES-1.1-RU.md). Ось Y игрока направлена вниз. `hide player.head`, `hide armor.body` или `hide armor` меняют видимость. Доступны slim и first_person. В первом лице отрисовываются крепления соответствующей руки в RenderArmEvent. Для предметов, меняющих всю анимацию рук, этот путь может не вызываться. Регистрация экипировки занимает IClientItemExtensions предмета.
 
 ### Соединения, мультиблоки, жидкости и эффекты
 
@@ -113,6 +113,6 @@ end
 
 Эффекты объявляются в сцене или отдельном файле `visuals/exhaust.patfx`, в последнем случае передай ID с расширением. Rate задаётся в частицах в секунду, lifetime в тиках. Положение и вектор скорости преобразуются матрицей родителя. Эмиттеры машин и сущностей используют стандартные частицы клиента, общий предел 128 за тик. Arc, beam и trail используют непрерывные сетки.
 
-## Ограничения версии 1.1.0
+## Ограничения версии 1.2.0
 
-Возможности и проверенные ограничения собраны в [руководстве 1.1.0](FEATURES-1.1-RU.md). Профилирование тысяч машин, общий GPU-инстансинг, сторонние шейдеры, Sodium и Iris требуют отдельных испытаний. Сцены не выполняют Java-код и не меняют блоки мира.
+Возможности и проверенные ограничения собраны в [руководстве 1.2.0](FEATURES-1.1-RU.md). Профилирование тысяч машин, общий GPU-инстансинг, сторонние шейдеры, Sodium и Iris требуют отдельных испытаний. Сцены не выполняют Java-код и не меняют блоки мира.

@@ -1,0 +1,13 @@
+patgui 2 #54E6C7 214 192
+art:panel 0 0 214 192 patgui:gui/console
+tank:fluid 10 23 16 60
+input:metal.0 38 23 18 18 patgui:gui/socket
+input:metal.1 59 29 18 18 patgui:gui/socket
+input:metal.2 38 51 18 18 patgui:gui/socket
+input:metal.3 59 57 18 18 patgui:gui/socket
+graph:load 88 22 68 27
+bar:progress 88 51 68 13
+output:ingot 176 35 18 18 patgui:gui/out
+bar:energy 36 78 74 10
+button:mode 124 70 72 19 patgui:gui/switch
+inventory 26 109

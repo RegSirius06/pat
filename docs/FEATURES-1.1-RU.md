@@ -1,8 +1,8 @@
-# PAT 1.1.0 · Визуальные возможности и подключение
+# PAT 1.2.0 · Визуальные возможности и подключение
 
 Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21
 
-Для игры установи pat-neoforge-1.1.0.jar. В наборе инструментов есть компилятор, PAT Studio, локальный репозиторий плагина и примеры. [Установка и настройка](../README-RU.md).
+Для игры установи pat-neoforge-1.2.0.jar. В наборе инструментов есть компилятор, PAT Studio, локальный репозиторий плагина и примеры. [Установка и настройка](../README-RU.md).
 
 Для поворотного стола см. [PATRIG 2](VISUALS-1.1-RU.md). В PATRIG time измеряется в тиках, интеграл хранит предыдущую скорость. В [PATE](SCENES-RU.md) time измеряется в секундах, tick в тиках, integral использует трапеции. Одному типу BlockEntity нужен один рендерер. Передай уже синхронизированные данные.
 
@@ -11,7 +11,7 @@ Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21
 Примеры лежат в [visuals](../examples/assets/workshop/visuals). Из корня распакованного комплекта можно выполнить следующие команды. В сборке из исходников замени tools на build/libs.
 
 ```bash
-PAT=tools/pat-core-1.1.0.jar
+PAT=tools/pat-core-1.2.0.jar
 V=examples/assets/workshop/visuals
 java -jar "$PAT" validate examples
 java -jar "$PAT" preview "$V/exosuit.pate" --yaw 145
