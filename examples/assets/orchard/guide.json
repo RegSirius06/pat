@@ -1,0 +1,9 @@
+{
+  "version":1,
+  "pages":[
+    {"id":"orchard:index","title":"Orchard","kind":"contents"},
+    {"id":"orchard:market","chapter":"Market","title":"A fruit stand","items":["minecraft:apple"],
+     "parts":[{"type":"scene","target":"orchard:scenes/market.patscene"},
+              {"type":"fold","text":"Build list"},{"type":"materials","items":["minecraft:barrel","minecraft:oak_planks"]},{"type":"end"}]}
+  ]
+}

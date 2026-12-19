@@ -13,5 +13,14 @@
   "patgui.auto": "Авто",
   "patgui.manual": "Вручную",
   "patgui.close": "Готово",
-  "patgui.skins": "Стиль ванили"
+  "patgui.skins": "Стиль ванили",
+  "patgui.manual.back": "Назад · ПКМ",
+  "patgui.manual.catalog": "Каталог рецептов",
+  "patgui.manual.bookmark": "Добавить или убрать закладку",
+  "patgui.manual.copy": "Копировать ссылку",
+  "patgui.manual.uses": "Применения · Shift + ЛКМ по предмету",
+  "patgui.manual.next": "Следующая статья",
+  "patgui.manual.variant": "Следующий вариант",
+  "patgui.projection": "Чертежи",
+  "patgui.stock": "В наличии / требуется  •  недостаёт   ↑ ↓"
 }

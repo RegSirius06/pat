@@ -1,5 +1,13 @@
 # PAT release history
 
+## 1.3.0
+
+Adds optional block entity accents, reuses local transforms and per-face normals, and migrates legacy resources to a separate directory with output checks.
+
+Adds branching flow styles, reserved HUD regions, process cues, lazy scene refresh, ground sampling, passenger poses, cloud layers, mixer diagnostics and Studio structure, pencil and HUD controls.
+
+Resource manuals, illustrated timelines, process cards, panel hit testing, blueprints, material families, camera and sky providers, opt-in styling, sound tracks, CPU counters and a separate Tk editor. Added two-page reading, discovery rules, optional viewer adapters, in-game projection controls, per-panel settings, ambience profiles and CSV export. See [API notes](docs/API-1.3.md) for limitations.
+
 ## 1.2.0
 
 - Integrated PAT GUI, automatic and fixed layouts, named slot and button artwork, charts and title screen gallery.

@@ -1,0 +1,9 @@
+patscene 1 100
+0 100 0 block counter 0 0 0 0 0 0 minecraft:barrel[facing=up]
+0 100 0 label title 0 0 0 0 0 0 Orchard market
+10 50 1 item delivery -2 1 0 0 1 0 minecraft:apple*3
+50 51 1 sound drop 0 0 0 0 0 0 minecraft:entity.item.pickup
+50 100 1 highlight selected 0 0 0 0 0 0 counter
+55 80 1 process packed 0 1 0 0 1 0 orchard:pack
+80 81 0 remove counter 0 0 0 0 0 0 -
+95 100 0 entity villager 2 0 0 2 0 0 minecraft:villager

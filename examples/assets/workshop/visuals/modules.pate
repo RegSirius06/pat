@@ -1,0 +1,75 @@
+pate 1
+input visor_on 1
+input mask_on 1
+input bracer_on 1
+input display_on 1
+input pouch_on 1
+input belt_on 1
+input pack_on 1
+input fin_on 1
+input claw_on 1
+bone visor root
+    position 0 24 -4
+    visible visor_on
+    box -4 0 -1 8 2 1
+        color #45D9DA
+    end
+end
+bone mask root
+    position 0 22 -4
+    visible mask_on
+    box -2 0 -1 4 2 2
+        color #3A4454
+    end
+end
+bone bracer root
+    position 6 12 0
+    visible bracer_on
+    box -2 0 -2 4 3 4
+        color #F29843
+    end
+end
+bone display root
+    position 6 12 -2
+    visible display_on
+    box -1.6 0 -0.5 3.2 2 0.5
+        color #66FAC9
+    end
+end
+bone pouch root
+    position -5 8 -1
+    visible pouch_on
+    box -1 0 -1 2 4 3
+        color #754034
+    end
+end
+bone belt root
+    position 0 11 0
+    visible belt_on
+    box -4.5 0 -2.5 9 2 5
+        color #36384A
+    end
+end
+bone pack root
+    position 0 14 2
+    visible pack_on
+    box -4 0 0 8 8 3
+        color #2A6880
+    end
+end
+bone fin root
+    position 3 19 4
+    visible fin_on
+    rotate z 18 * sin(time * 4)
+    box 0 0 0 8 3 1
+        color #58CCBA
+    end
+end
+bone claw root
+    position -3 15 4
+    visible claw_on
+    rotate z 18 * sin(time * 4)
+    box -9 0 0 9 2 2
+        color #FF9F50
+    end
+end

@@ -299,36 +299,14 @@ public final class PatScene {
                     String k = part.name();
                     Node n = nodes.get(k);
                     var v = values.get(k);
-                    Vec3 scale = vector(v, "scale", 1);
-                    boolean skip =
-                            hidden.contains(part.parent())
-                                    || n.visible.evaluate(clock) == 0
-                                    || Math.min(scale.x(), Math.min(scale.y(), scale.z())) <= 0;
+                    var sx=v.get("scale.x");var sy=v.get("scale.y");var sz=v.get("scale.z");
+                    boolean skip = hidden.contains(part.parent()) || n.visible.evaluate(clock) == 0
+                            || sx!=null&&sx<=0 || sy!=null&&sy<=0 || sz!=null&&sz<=0;
                     if (skip) hidden.add(k);
                     Affine local = part.rest();
                     if (!v.isEmpty() && !skip) {
-                        Affine motion = Affine.scale(scale);
-                        for (String key :
-                                List.of("rotate.x", "rotate.y", "rotate.z", "rotate.axis")) {
-                            Double angle = v.get(key);
-                            if (angle != null)
-                                motion =
-                                        Affine.rotation(
-                                                        switch (key) {
-                                                            case "rotate.x" ->
-                                                                    Direction.EAST.vector();
-                                                            case "rotate.y" ->
-                                                                    Direction.UP.vector();
-                                                            case "rotate.z" ->
-                                                                    Direction.SOUTH.vector();
-                                                            default -> n.axis;
-                                                        },
-                                                        angle)
-                                                .multiply(motion);
-                        }
-                        local =
-                                local.multiply(Affine.translation(vector(v, "translate", 0)))
-                                        .multiply(motion.around(part.pivot()));
+                        var cache=transforms.computeIfAbsent(k, ignored -> new LocalPose());
+                        local=cache.resolve(local,part.pivot(),n.axis,v,sx,sy,sz);
                     }
                     if (!n.anchor.isEmpty())
                         local = PatJoints.local(n.anchor, jointInputs).multiply(local);
@@ -409,11 +387,30 @@ public final class PatScene {
             }
         }
 
-        private Vec3 vector(Map<String, Double> v, String prefix, double base) {
-            return new Vec3(
-                    v.getOrDefault(prefix + ".x", base),
-                    v.getOrDefault(prefix + ".y", base),
-                    v.getOrDefault(prefix + ".z", base));
+        // A cached local pose never contains a parent, world transform, clock or entity.
+        // Animated parents and anchors are composed again even for a stationary child.
+        private final Map<String,LocalPose> transforms=new HashMap<>();
+        private static final class LocalPose {
+            double x,y,z,a,b,c,r,u,v,w;
+            Affine result;
+            static double zero(Double d){return d==null?0:d;}
+            static double one(Double d){return d==null?1:d;}
+            Affine resolve(Affine rest,Vec3 pivot,Vec3 axis,Map<String,Double> values,Double sx,Double sy,Double sz){
+                double tx=zero(values.get("translate.x")),ty=zero(values.get("translate.y")),tz=zero(values.get("translate.z"));
+                double ax=zero(values.get("rotate.x")),ay=zero(values.get("rotate.y")),az=zero(values.get("rotate.z"));
+                double angle=zero(values.get("rotate.axis")),ux=one(sx),uy=one(sy),uz=one(sz);
+                if(result!=null && x==tx && y==ty && z==tz && a==ax && b==ay && c==az &&
+                        r==angle && u==ux && v==uy && w==uz)return result;
+                Affine m=ux==1&&uy==1&&uz==1?Affine.IDENTITY:Affine.scale(new Vec3(ux,uy,uz));
+                if(ax!=0)m=Affine.rotation(Direction.EAST.vector(),ax).multiply(m);
+                if(ay!=0)m=Affine.rotation(Direction.UP.vector(),ay).multiply(m);
+                if(az!=0)m=Affine.rotation(Direction.SOUTH.vector(),az).multiply(m);
+                if(angle!=0)m=Affine.rotation(axis,angle).multiply(m);
+                if(tx!=0||ty!=0||tz!=0)rest=rest.multiply(Affine.translation(new Vec3(tx,ty,tz)));
+                Affine next=rest.multiply(m.around(pivot));
+                x=tx;y=ty;z=tz;a=ax;b=ay;c=az;r=angle;u=ux;v=uy;w=uz;
+                return result=next;
+            }
         }
     }
 }

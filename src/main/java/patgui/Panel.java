@@ -74,11 +74,15 @@ public final class Panel {
         g.drawString(f,net.minecraft.locale.Language.getInstance().getVisualOrder(f.substrByWidth(text,max)),x,y,color,false);
     }
     public static void draw(GuiGraphics g,PatLayout l,int left,int top,Component title,Data d) {
+        draw(g,l,left,top,title,d,new PatTheme(java.util.Map.of(),null,null));
+    }
+    public static void draw(GuiGraphics g,PatLayout l,int left,int top,Component title,Data d,PatTheme theme) {
         Font f=Minecraft.getInstance().font;
-        int w=l.width(), h=l.height(), accent=l.accent();
+        int w=l.width(), h=l.height(), accent=theme.color("accent",l.accent());
+        title=theme.apply(title);
         g.fill(left+2,top+3,left+w+2,top+h+3,0x77000000);
-        g.fill(left,top,left+w,top+h,0xff202c38);
-        frame(g,left,top,w,h,0xff617382);
+        g.fill(left,top,left+w,top+h,theme.color("panel",0xff202c38));
+        frame(g,left,top,w,h,theme.color("rim",0xff617382));
         g.fill(left+1,top+1,left+w-1,top+15,0xff101b26);
         g.fill(left+1,top+1,left+4,top+15,accent);
         for(var c:l.cells()) if(c.kind()==PatLayout.Kind.ART)
@@ -90,7 +94,7 @@ public final class Panel {
             switch(c.kind()) {
                 case INPUT,OUTPUT,FUEL,INVENTORY -> {
                     int rim=switch(c.kind()) {
-                        case OUTPUT -> 0xffffce72;
+                        case OUTPUT -> theme.color("selection",0xffffce72);
                         case INPUT -> accent;
                         case FUEL -> 0xffff8254;
                         default -> 0xff435769;

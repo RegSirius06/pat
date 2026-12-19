@@ -118,6 +118,33 @@ public final class PatSceneTests {
                 end
                 """;
         var scene = PatScene.parse(s);
+        // Repeat an identical local pose while the parent rotates, then restore the parent.
+        var linked = PatScene.parse("""
+                pate 1
+                input angle 0
+                bone parent root
+                    rotate y angle
+                end
+                bone child parent
+                    translate x 2
+                    box 0 0 0 1 1 1
+                    end
+                end
+                """).player();
+        var values = new PatVisual();
+        near(linked.sample(values, 0).bones().get("child").m03(), 2);
+        near(linked.sample(values.set("angle", 90), 1).bones().get("child").m23(), -2);
+        near(linked.sample(values.set("angle", 0), 2).bones().get("child").m03(), 2);
+        var random = new Random(4217);
+        for (int i = 0; i < 256; i++) {
+            Vec3 pivot = new Vec3(random.nextDouble(), random.nextDouble(), random.nextDouble()).times(64);
+            Affine motion = Affine.translation(pivot.times(-0.2))
+                    .multiply(Affine.rotation(new Vec3(1, 3, 5), random.nextDouble() * 360))
+                    .multiply(Affine.scale(new Vec3(1.2, 0.3, 2)));
+            Affine reference = Affine.translation(pivot).multiply(motion).multiply(Affine.translation(pivot.times(-1)));
+            Vec3 delta = motion.around(pivot).point(Vec3.ONE).subtract(reference.point(Vec3.ONE));
+            check(delta.dot(delta) < 1e-20, "pivot composition");
+        }
         var first = scene.player();
         var second = scene.player();
         var v = new PatVisual().set("active", false);

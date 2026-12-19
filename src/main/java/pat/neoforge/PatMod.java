@@ -5,7 +5,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.minecraft.server.packs.PackType;
 
-/** A mod dependency only: no blocks, registries, world data, mixins or networking. */
+/** A mod dependency only: no blocks, registries, world data or custom network packets. */
 @Mod("pat")
 public final class PatMod {
     public PatMod(IEventBus modBus) {

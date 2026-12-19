@@ -1,0 +1,1 @@
+{"required":false,"package":"pat.neoforge.mixin","compatibilityLevel":"JAVA_21","client":["LocalColors","LocalSky","MountCamera","AwardLookup","RiderModel","RiderTransform","MapBorder"],"injectors":{"defaultRequire":0}}

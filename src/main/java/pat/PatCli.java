@@ -9,6 +9,22 @@ public final class PatCli {
     private PatCli() {}
     public static void main(String[] args) {
         try {
+            if(args.length==7 && args[0].equals("family")){
+                var family=new PatFamily(Integer.decode(args[1]),Integer.decode(args[2]),Integer.decode(args[3]),Long.parseLong(args[4]),java.util.Map.of());
+                var root=Files.createDirectories(Path.of(args[6]));
+                for(var shape:PatFamily.Shape.values()){
+                    Path out=root.resolve(shape.name().toLowerCase(java.util.Locale.ROOT)+".pat");
+                    Files.writeString(out,PatOptimizer.encode(family.generate(shape,Integer.parseInt(args[5]))),StandardOpenOption.CREATE_NEW);
+                }
+                return;
+            }
+            if(args.length==2 && args[0].equals("inspect")){
+                String src=Files.readString(Path.of(args[1]));
+                if(args[1].endsWith(".patscene"))System.out.println(PatTimeline.parse(src).length());
+                else if(args[1].endsWith(".patplan"))System.out.println(PatBlueprint.parse(src).cells().size());
+                else throw new IllegalArgumentException("Expected .patscene or .patplan");
+                return;
+            }
             if(args.length==4 && args[0].equals("font")) { PatGlyphs.generate(Path.of(args[3]),args[1],Path.of(args[2]));return; }
             if(args.length==6 && args[0].equals("uniform")) {
                 PatUniform.write(Path.of(args[2]),args[1],args[3],args[4],args[5]);

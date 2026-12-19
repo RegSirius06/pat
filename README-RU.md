@@ -1,10 +1,10 @@
-# PAT 1.2.0 · Picture as Text
+# PAT 1.3.0 · Picture as Text
 
 [English](README.md) · Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21
 
 PAT превращает текстовые описания в текстуры и модели для обычного загрузчика ресурсов Minecraft. У машин могут быть разные материалы, подвижные детали, анимация сборки и статическая коллизия. Мод машины определяет её поведение, правила сборки, физику и синхронизацию с сервером.
 
-[Скачать 1.2.0](https://github.com/RegSirius06/pat/releases/tag/v1.2.0) · [Что изменилось](CHANGELOG.md)
+[PAT 1.3 · API и примеры](docs/API-1.3-RU.md) · [Что изменилось](CHANGELOG.md)
 
 ## Интерфейсы в 1.2
 
@@ -24,8 +24,8 @@ GUI встроен в PAT. Удали отдельный прототип. В г
 
 | Файл | Куда положить |
 |---|---|
-| `pat-neoforge-1.2.0.jar` | В `mods/`. При использовании общего Java API он нужен и клиенту, и серверу |
-| `pat-core-1.2.0.jar` | В каталог инструментов для запуска через `java -jar` |
+| `pat-neoforge-1.3.0.jar` | В `mods/`. При использовании общего Java API он нужен и клиенту, и серверу |
+| `pat-core-1.3.0.jar` | В каталог инструментов для запуска через `java -jar` |
 | `pat-repository/` | В корень проекта для подключения плагина Gradle |
 
 При запуске одной библиотеки список игровых предметов и блоков останется прежним. Для проверки без запуска игры выполни `./gradle-local.sh documentationTests` в проекте PAT. Эта задача извлечёт [семь примеров](docs/RECIPES.md) из документации, проверит их синтаксис и скомпилирует 171 ресурс во временном каталоге.
@@ -35,7 +35,7 @@ GUI встроен в PAT. Удали отдельный прототип. В г
 Положи JAR библиотеки в `libs/` проекта. В существующий блок `dependencies` файла `build.gradle` добавь строку
 
 ```groovy
-implementation files('libs/pat-neoforge-1.2.0.jar')
+implementation files('libs/pat-neoforge-1.3.0.jar')
 ```
 
 В `src/main/resources/META-INF/neoforge.mods.toml` укажи зависимость. В примерах идентификатор твоего мода — `factory`. Замени его своим во всех путях и ссылках.
@@ -44,7 +44,7 @@ implementation files('libs/pat-neoforge-1.2.0.jar')
 [[dependencies.factory]]
 modId="pat"
 type="required"
-versionRange="[1.2.0]"
+versionRange="[1.3.0]"
 ordering="AFTER"
 side="BOTH"
 ```
@@ -54,7 +54,7 @@ side="BOTH"
 Библиотека в `mods/` работает при загрузке игры. Чтобы ошибка в исходнике останавливала сборку, подключи также плагин. В `settings.gradle` добавь `maven { url = uri('pat-repository') }` внутрь `pluginManagement.repositories`, сохранив остальные репозитории. В `build.gradle` в существующем блоке `plugins` добавь
 
 ```groovy
-id 'pat.resources' version '1.2.0'
+id 'pat.resources' version '1.3.0'
 ```
 
 Для разработки из двух соседних каталогов можно подключить плагин через `includeBuild('../pat/pat-gradle-plugin')` в `pluginManagement` и опустить номер версии в `plugins`. Выбери один способ. Проверки, экспорт и диагностика описаны в [VALIDATION.md](docs/VALIDATION.md).
@@ -199,12 +199,12 @@ export PATH="$JAVA_HOME/bin:$PATH"
 Первый запуск загружает Gradle и зависимости. Задача `:pat-gradle-plugin:publish` записывает локальный Maven-репозиторий в `pat-gradle-plugin/build/repository/`. Для подключения в другом проекте скопируй этот каталог под именем `pat-repository`. Отдельный компилятор работает с Java 21 без Minecraft. Ниже предполагается, что файлы примера уже лежат в ресурсах твоего мода, а входные файлы одиночных команд доступны в текущем каталоге.
 
 ```bash
-java -jar build/libs/pat-core-1.2.0.jar validate src/main/resources
-java -jar build/libs/pat-core-1.2.0.jar batch src/main/resources build/preview
-java -jar build/libs/pat-core-1.2.0.jar compile meter.pat meter.png
-java -jar build/libs/pat-core-1.2.0.jar model motor.patm motor.json
-java -jar build/libs/pat-core-1.2.0.jar import meter.png restored.pat
-java -jar build/libs/pat-core-1.2.0.jar optimize restored.pat compact.pat
+java -jar build/libs/pat-core-1.3.0.jar validate src/main/resources
+java -jar build/libs/pat-core-1.3.0.jar batch src/main/resources build/preview
+java -jar build/libs/pat-core-1.3.0.jar compile meter.pat meter.png
+java -jar build/libs/pat-core-1.3.0.jar model motor.patm motor.json
+java -jar build/libs/pat-core-1.3.0.jar import meter.png restored.pat
+java -jar build/libs/pat-core-1.3.0.jar optimize restored.pat compact.pat
 ```
 
 `batch` пишет в указанный каталог и не удаляет старые файлы. Экспорт Gradle очищает свой каталог. В сообщении об ошибке смотри ID варианта, путь и строку. Неизвестный материал проверяй в `.patlib`, а при пропавшей текстуре сверь регистр идентификатора и наличие модели. В игровом журнале ищи `PAT:`. Для проверки OpenGL 4.3 подключи мод с исходниками PAT и запусти `./gradle-local.sh runClient -PpatBackend=gpu -PpatCache=false -PpatVerifyGpu=true`. Значение `GL compute frames` выше нуля подтверждает выполнение шейдера. При отсутствии контекста работает CPU. Отдельной реализации вычислений на Vulkan нет.

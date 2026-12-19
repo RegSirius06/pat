@@ -57,7 +57,7 @@ final class PatExtras {
     static void update(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (mc.level == null) {
-            growth.clear();
+            growth.clear();histories.clear();lastTick=Long.MIN_VALUE;
             return;
         }
         long now = mc.level.getGameTime();
@@ -79,21 +79,15 @@ final class PatExtras {
                         });
     }
 
-    private static long budgetTick;
-    private static int particles;
 
     static void emit(PatScene.Draw d, Object owner, double tick) {
         var mc = Minecraft.getInstance();
-        if (mc.level == null || mc.isPaused()) return;
+        if (mc.level == null || mc.isPaused()||patgui.PatControls.disabled("particles.off")) return;
         var spec = (PatDetails.Emitter) d.data();
         var h = history(owner, spec);
         long now = (long) tick;
         if (h.tick == now) return;
         h.tick = now;
-        if (budgetTick != mc.level.getGameTime()) {
-            particles = 0;
-            budgetTick = mc.level.getGameTime();
-        }
         Vec3 origin;
         Affine transform = d.matrix();
         if (owner instanceof BlockEntity b) {
@@ -112,6 +106,12 @@ final class PatExtras {
         Vec3 v = transform.vector(spec.velocity());
         var type =
                 switch (spec.particle()) {
+                    case "plasma","soul_fire" -> ParticleTypes.SOUL_FIRE_FLAME;
+                    case "vortex","trail" -> ParticleTypes.REVERSE_PORTAL;
+                    case "frost","shards" -> ParticleTypes.SNOWFLAKE;
+                    case "flash","lightning" -> patgui.PatControls.disabled("effects.noFlash")?ParticleTypes.SMOKE:ParticleTypes.ELECTRIC_SPARK;
+                    case "wave","shockwave" -> ParticleTypes.SONIC_BOOM;
+                    case "hot_air" -> ParticleTypes.CAMPFIRE_COSY_SMOKE;
                     case "steam" -> ParticleTypes.CLOUD;
                     case "spark", "sparks", "arc" -> ParticleTypes.ELECTRIC_SPARK;
                     case "flame", "fire" -> ParticleTypes.FLAME;
@@ -126,7 +126,7 @@ final class PatExtras {
         int n = (int) (Math.floor((now + 1) * rate) - Math.floor(now * rate)),
                 color = d.surface().argb();
         var rng = mc.level.random;
-        for (int i = 0; i < n && particles < 128; i++, particles++) {
+        for (int i = 0; i < n && PatParticles.take(mc.level); i++) {
             double dx = v.x() + rng.nextGaussian() * spec.spread(),
                     dy = v.y() + rng.nextGaussian() * spec.spread(),
                     dz = v.z() + rng.nextGaussian() * spec.spread();

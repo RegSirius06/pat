@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "stars": 0.9,
+  "day": 24000,
+  "tilt": 0.25,
+  "fog": "#88aacc",
+  "density": 0.18,
+  "layers": [
+    {"texture":"minecraft:textures/environment/sun.png","radius":12,"period":24000,"distance":48},
+    {"texture":"minecraft:textures/environment/sun.png","radius":1,"period":72000,"distance":27,"copies":48,"alpha":0.55,"sides":8},
+    {"texture":"minecraft:textures/environment/sun.png","radius":3,"period":3000,"distance":64,"copies":16,"trail":0.36,"sides":24}
+  ],
+  "sounds": ["minecraft:entity.experience_orb.pickup","minecraft:entity.item.pickup"],
+  "gain": 0.3,
+  "pitch": 1.1,
+  "variation": 0.12,
+  "cooldown": 12
+}

@@ -55,7 +55,7 @@ tasks.named('check') { dependsOn turntableExample }
 
 // Standalone regression suites also run on an unmodified JDK via test-core.sh.
 def suites = [
-    core: 'PatTests', asset: 'PatAssetsTests', v2: 'PatV2Tests', validation: 'PatValidationTests',
+    presentation: 'PatPresentationTests', core: 'PatTests', asset: 'PatAssetsTests', v2: 'PatV2Tests', validation: 'PatValidationTests',
     motion: 'PatMotionTests', rig: 'PatRigTests', player: 'PatVisualPlayerTests', visual: 'PatVisualTests', object: 'PatObjectsTests',
     assembly: 'PatAssemblyTests', release: 'PatReleaseTests', scene: 'PatSceneTests', integration: 'PatIntegrationTests', layout: 'PatLayoutTests', documentation: 'PatDocumentationTests'
 ].collect { name, suite ->
@@ -83,3 +83,32 @@ def guildJar = tasks.register('guildJar', Jar) {
     from('pat-guild/resources')
 }
 tasks.named('assemble') { dependsOn guildJar }
+
+// Viewer APIs are compile-only. Registration belongs to each consuming mod.
+repositories {
+    def viewerRepo = { String address, String groupId ->
+        exclusiveContent {
+            forRepository {
+                maven {
+                    url = uri(address)
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeGroup(groupId) }
+        }
+    }
+    viewerRepo('https://maven.blamejared.com/', 'mezz.jei')
+    viewerRepo('https://maven.terraformersmc.com/releases/', 'dev.emi')
+    viewerRepo('https://maven.shedaniel.me/', 'me.shedaniel')
+    viewerRepo('https://maven.shedaniel.me/', 'me.shedaniel.cloth')
+    viewerRepo('https://maven.architectury.dev/', 'dev.architectury')
+}
+dependencies {
+    compileOnly 'mezz.jei:jei-1.21.1-common-api:19.27.0.340@jar'
+    compileOnly 'dev.emi:emi-neoforge:1.1.22+1.21.1:api@jar'
+    compileOnly 'me.shedaniel:RoughlyEnoughItems-api-neoforge:16.0.799@jar'
+    compileOnly 'me.shedaniel.cloth:cloth-config-neoforge:15.0.130:neoforge@jar'
+    compileOnly 'dev.architectury:architectury-neoforge:13.0.8@jar'
+}
+
+tasks.named('guildJar') { exclude '**/previous-compilation-data.bin' }

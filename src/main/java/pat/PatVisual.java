@@ -7,6 +7,12 @@ import java.util.*;
 
 /** Scene inputs by default. PatApi.visual creates a persistent PATRIG player instead. */
 public final class PatVisual {
+    private Map<String,PatFinish> finishes;
+    public PatVisual finish(String bone,PatFinish value){
+        if(finishes==null)finishes=new HashMap<>();
+        finishes.put(bone,value);return this;
+    }
+    public PatFinish finish(String bone){return finishes==null?null:finishes.get(bone);}
     private final Map<String, Double> values = new HashMap<>();
     private final Map<String, Object> items = new HashMap<>(), fluids = new HashMap<>();
     private final Map<String, String> labels = new HashMap<>();

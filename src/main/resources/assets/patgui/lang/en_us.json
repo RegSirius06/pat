@@ -13,5 +13,14 @@
   "patgui.auto": "Auto",
   "patgui.manual": "Manual",
   "patgui.close": "Done",
-  "patgui.skins": "Vanilla skins"
+  "patgui.skins": "Vanilla skins",
+  "patgui.manual.back": "Back · right click",
+  "patgui.manual.catalog": "Recipe catalog",
+  "patgui.manual.bookmark": "Toggle bookmark",
+  "patgui.manual.copy": "Copy article ID",
+  "patgui.manual.uses": "Uses · Shift + click an item",
+  "patgui.manual.next": "Next article",
+  "patgui.manual.variant": "Next variant",
+  "patgui.projection": "Blueprints",
+  "patgui.stock": "Available / required  •  missing   ↑ ↓"
 }

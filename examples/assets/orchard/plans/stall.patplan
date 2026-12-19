@@ -1,0 +1,4 @@
+patplan 1
+0 0 0 ! minecraft:barrel minecraft:chest
+1 0 0 ! minecraft:oak_planks
+1 1 0 ? minecraft:lantern

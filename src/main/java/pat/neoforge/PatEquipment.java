@@ -246,6 +246,8 @@ final class PatEquipment {
             var v =
                     PatVisuals.entityInputs(p, partial)
                             .set("slim", p.getSkin().model() == PlayerSkin.Model.SLIM)
+                            .set("wear",stack.isDamageableItem()?(double)stack.getDamageValue()/Math.max(1,stack.getMaxDamage()):0)
+                            .set("left_view",hand==HumanoidArm.LEFT)
                             .set("first_person", hand != null);
             entry.armor.accept(p, stack, v);
             double now = p.tickCount + (double) partial;

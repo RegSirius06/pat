@@ -53,8 +53,21 @@ public final class PatVisuals {
         NeoForge.EVENT_BUS.addListener(gear::firstPerson);
     }
 
+    /** Register a scalar item state without exposing client renderer classes to the consumer. */
+    public static void property(IEventBus bus,Supplier<Item> item,ResourceLocation id,ToDoubleFunction<ItemStack> sample){
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e)->e.enqueueWork(()->
+                net.minecraft.client.renderer.item.ItemProperties.register(item.get(),id,(stack,w,user,seed)->(float)sample.applyAsDouble(stack))));
+    }
+    public static void tintedWater(IEventBus bus,Supplier<net.neoforged.neoforge.fluids.FluidType> type,int argb){
+        bus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e)->
+                e.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions(){
+                    public int getTintColor(){return argb;}
+                    public ResourceLocation getStillTexture(){return ResourceLocation.withDefaultNamespace("block/water_still");}
+                    public ResourceLocation getFlowingTexture(){return ResourceLocation.withDefaultNamespace("block/water_flow");}
+                },type.get()));
+    }
     private Binding bind(String name) {
-        return bindings.computeIfAbsent(ResourceLocation.parse(name), id -> new Binding());
+        return bindings.computeIfAbsent(ResourceLocation.parse(name), id -> new Binding(id.toString()));
     }
 
     private void register(EntityRenderersEvent.RegisterRenderers event) {
@@ -62,7 +75,7 @@ public final class PatVisuals {
     }
 
     private void models(ModelEvent.RegisterAdditional event) {
-        PatExtras.reload();
+        PatExtras.reload();PatAudio.reset();PatProfile.reset();
         var resources = Minecraft.getInstance().getResourceManager();
         bindings.forEach(
                 (id, b) -> {
@@ -97,6 +110,8 @@ public final class PatVisuals {
     }
 
     static final class Binding {
+        final String resource;
+        Binding(String resource){this.resource=resource;}
         volatile Asset asset;
 
         Set<String> hide() {
@@ -118,7 +133,11 @@ public final class PatVisuals {
                             (key, def) -> {
                                 if (key.endsWith(".page")) visual.set(key, visual.value(key, def));
                             });
-            return a.instances.computeIfAbsent(owner, key -> a.scene.player()).sample(visual, tick);
+            long begin=PatProfile.enabled?System.nanoTime():0;
+            if(visual.value("distance",0)>PatProfile.quality.distance)tick=Math.floor(tick/3)*3;
+            var sampled=a.instances.computeIfAbsent(owner, key -> a.scene.player()).sample(visual,tick);
+            if(begin!=0)PatProfile.record(resource,System.nanoTime()-begin,sampled,a.instances.size());
+            return sampled;
         }
     }
 
@@ -287,9 +306,13 @@ public final class PatVisuals {
                         .set("body_yaw", e.getViewYRot(partial))
                         .set("head_pitch", e.getViewXRot(partial))
                         .set("on_ground", e.onGround())
+                        .set("world_tick",e.level().getGameTime()+(double)partial)
+                        .set("blink",PatTracks.blink(e.getUUID().getLeastSignificantBits(),e.level().getGameTime()+partial))
+                        .set("breath",PatTracks.breathing(e.level().getGameTime()+partial,.16))
+                        .set("passenger",e.isPassenger())
                         .set("swimming", e.isSwimming())
                         .set("sneaking", e.isCrouching())
-                        .set("seed", e.getId());
+                        .set("seed", e.getUUID().hashCode() & 65535);
         if (e instanceof LivingEntity m) {
             float body = Mth.rotLerp(partial, m.yBodyRotO, m.yBodyRot);
             v.set("walk_phase", m.walkAnimation.position(partial))
@@ -442,7 +465,25 @@ public final class PatVisuals {
             Function<T, ResourceLocation> select,
             Source<T> source,
             Function<T, AABB> bounds) {
-        var binding = new RigBinding<>(type, Set.copyOf(rigs), select, source, bounds);
+        blockEntity(bus,type,rigs,select,source,bounds,ignored->List.of());
+    }
+
+    /** Static material accents in model units (16 per block). Share across identical states. */
+    public record Accent(PatMesh geometry,int argb,int emission) {
+        public Accent {
+            Objects.requireNonNull(geometry);
+            if(emission<0||emission>15)throw new IllegalArgumentException("Invalid light");
+        }
+        public static Accent box(double x,double y,double z,double w,double h,double d,int color,int emission){
+            return new Accent(PatMesh.box(new Vec3(x,y,z),new Vec3(w,h,d)),color,emission);
+        }
+    }
+
+    public static <T extends BlockEntity> void blockEntity(
+            IEventBus bus, Supplier<BlockEntityType<T>> type,Collection<ResourceLocation> rigs,
+            Function<T, ResourceLocation> select,Source<T> source,Function<T,AABB> bounds,
+            Function<T,List<Accent>> accents) {
+        var binding = new RigBinding<>(type, Set.copyOf(rigs), select, source, bounds,accents);
         bus.addListener(binding::models);
         bus.addListener(binding::renderers);
     }
@@ -453,6 +494,7 @@ public final class PatVisuals {
         final Function<T, ResourceLocation> select;
         final Source<T> source;
         final Function<T, AABB> bounds;
+        final Function<T,List<Accent>> accents;
         volatile Map<ResourceLocation, PatRig> definitions = Map.of();
 
         RigBinding(
@@ -460,13 +502,14 @@ public final class PatVisuals {
                 Set<ResourceLocation> ids,
                 Function<T, ResourceLocation> select,
                 Source<T> source,
-                Function<T, AABB> bounds) {
+                Function<T, AABB> bounds,Function<T,List<Accent>> accents) {
             if (ids.isEmpty()) throw new IllegalArgumentException("Missing visual rig IDs");
             this.type = Objects.requireNonNull(type);
             this.ids = ids;
             this.select = Objects.requireNonNull(select);
             this.source = Objects.requireNonNull(source);
             this.bounds = Objects.requireNonNull(bounds);
+            this.accents=Objects.requireNonNull(accents);
         }
 
         void models(ModelEvent.RegisterAdditional event) {
@@ -516,6 +559,8 @@ public final class PatVisuals {
                                         int overlay) {
                                     var level = machine.getLevel();
                                     if (level == null || machine.isRemoved()) return;
+                                    var decorations=accents.apply(machine);
+                                    if(!decorations.isEmpty())PatDraw.accents(decorations,stack.last(),buffers,light,overlay);
                                     var id = select.apply(machine);
                                     if (id == null) return;
                                     var snapshot = definitions;

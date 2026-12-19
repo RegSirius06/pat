@@ -57,14 +57,20 @@ public final class PatTransform {
         public static final Affine IDENTITY = new Affine(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0);
 
         public Affine {
-            requireFinite(m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23);
+            if (!Double.isFinite(m00) || !Double.isFinite(m01) || !Double.isFinite(m02)
+                    || !Double.isFinite(m03) || !Double.isFinite(m10) || !Double.isFinite(m11)
+                    || !Double.isFinite(m12) || !Double.isFinite(m13) || !Double.isFinite(m20)
+                    || !Double.isFinite(m21) || !Double.isFinite(m22) || !Double.isFinite(m23))
+                throw new IllegalArgumentException("Non-finite transform value");
         }
 
         public static Affine translation(Vec3 v) {
+            if (v.equals(Vec3.ZERO)) return IDENTITY;
             return new Affine(1, 0, 0, v.x, 0, 1, 0, v.y, 0, 0, 1, v.z);
         }
 
         public static Affine scale(Vec3 s) {
+            if (s.equals(Vec3.ONE)) return IDENTITY;
             if (s.x <= 0 || s.y <= 0 || s.z <= 0) {
                 throw new IllegalArgumentException("Motion scales must be strictly positive");
             }
@@ -73,7 +79,9 @@ public final class PatTransform {
 
         public static Affine rotation(Vec3 axis, double degrees) {
             requireFinite(degrees);
-            Vec3 n = axis.normalized();
+            Vec3 n = axis == Direction.UP.vector() || axis == Direction.EAST.vector() || axis == Direction.SOUTH.vector()
+                    ? axis : axis.normalized();
+            if (degrees == 0) return IDENTITY;
             double a = Math.toRadians(degrees % 360), c = Math.cos(a), s = Math.sin(a), t = 1 - c;
             double x = n.x, y = n.y, z = n.z;
             return new Affine(t*x*x+c, t*x*y-s*z, t*x*z+s*y, 0,
@@ -100,6 +108,8 @@ public final class PatTransform {
                     c.z(), -c.dot(p));
         }
         public Affine multiply(Affine b) {
+            if (b == IDENTITY) return this;
+            if (this == IDENTITY) return java.util.Objects.requireNonNull(b);
             return new Affine(
                     m00*b.m00+m01*b.m10+m02*b.m20, m00*b.m01+m01*b.m11+m02*b.m21,
                     m00*b.m02+m01*b.m12+m02*b.m22, m00*b.m03+m01*b.m13+m02*b.m23+m03,
@@ -118,7 +128,11 @@ public final class PatTransform {
 
         /** Apply this transform about a pivot (which can be outside the block). */
         public Affine around(Vec3 pivot) {
-            return translation(pivot).multiply(this).multiply(translation(pivot.times(-1)));
+            if (this == IDENTITY || pivot.equals(Vec3.ZERO)) return this;
+            double x=pivot.x, y=pivot.y, z=pivot.z;
+            return new Affine(m00,m01,m02,(-m00*x-m01*y-m02*z)+(m03+x),
+                              m10,m11,m12,(-m10*x-m11*y-m12*z)+(m13+y),
+                              m20,m21,m22,(-m20*x-m21*y-m22*z)+(m23+z));
         }
     }
 

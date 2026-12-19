@@ -26,9 +26,15 @@ for kind, path in artifacts.items():
             require(jar.read(f'META-INF/{notice}') == (ROOT / notice).read_bytes(),
                     f'Wrong {notice} in {path.name}')
         require('pat/PatCompiler.class' in names, f'Compiler missing in {path.name}')
+        # Downstream projects can depend on PAT, never the reverse. Check the actual
+        # bytecode (including embedded resource identifiers), metadata and asset paths.
         for name in names:
+            if not name.endswith('/'):
+                require(b'mineenergy' not in name.lower().encode() and
+                        b'mineenergy' not in jar.read(name).lower(),
+                        f'Downstream reference in {path.name}: {name}')
             if name.endswith('.class'):
-                require(re.fullmatch(r'(?:patgui/|pat/(?:neoforge/|gradle/)?)[^/]+\.class', name), name)
+                require(re.fullmatch(r'(?:patgui/|pat/(?:neoforge/(?:mixin/)?|gradle/)?)[^/]+\.class', name), name)
                 require(not name.endswith('Tests.class'), name)
                 require(not name.startswith('pat/neoforge/') or kind == 'runtime', name)
                 require(not name.startswith('pat/gradle/') or kind == 'plugin', name)
@@ -39,6 +45,9 @@ for kind, path in artifacts.items():
         require((descriptor in names) == (kind == 'runtime'), path.name)
         if kind == 'runtime':
             toml = jar.read(descriptor).decode()
+            dependency_ids = re.findall(r'(?m)^modId\s*=\s*"([^"]+)"', toml)
+            require(sorted(dependency_ids) == ['minecraft', 'neoforge', 'pat'],
+                    f'Unexpected runtime dependency list: {dependency_ids}')
             require(toml.count('[[mods]]') == 1 and 'modId="pat"' in toml, descriptor)
             require(f'version="{version}"' in toml and 'license="MIT"' in toml, descriptor)
             require({'patgui/PatScreen.class','assets/patgui/gui/alloy.patgui','pat/neoforge/PatMod.class', 'pat/shaders/raster.comp'} <= names, path.name)
